@@ -1,0 +1,12 @@
+---
+title: "Examples"
+listing:
+  contents: 
+    - "*.ipynb"
+    - "*.qmd"
+  type: grid           # Options: grid, default, or table
+  categories: true     # This creates the clickable sidebar of categories!
+  filter-ui: true      # Adds a live search bar for the titles
+---
+
+Select a category on the right to filter the techniques by mathematical area.
