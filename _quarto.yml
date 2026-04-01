@@ -1,0 +1,26 @@
+project:
+  type: website
+
+website:
+  title: "NumFys"
+  navbar:
+    right:
+      - href: index.qmd
+        text: Home
+      - href: modules/
+        text: Modules
+      - href: examples/index.html
+        text: Examples
+      - href: original_notebooks/index.html
+        text: Original Notebooks
+      - about.qmd
+
+format:
+  html:
+    include-in-header: static/mathjax.html
+    theme:
+      - brand
+    css: styles.css
+    toc: true
+
+

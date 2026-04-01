@@ -1,0 +1,8 @@
+logo:
+  medium: static/logo.ico
+color:
+#  primary: "#e6e6e6"
+  link: "rgb(43,82,164)"
+typography:
+  link:
+    decoration: none

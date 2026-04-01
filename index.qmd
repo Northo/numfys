@@ -1,0 +1,52 @@
+---
+pagetitle: "NumFys"
+page-layout: custom
+listing:
+  id: recent-uploads
+  contents: 
+    - "modules/*"
+    - "examples/*"
+  sort: "date desc"       # Sort by newest first
+  type: default           # Use a standard vertical list
+  max-items: 3            # Only show the latest 3
+  fields: [title, date]   # Only display the title and the date
+  date-format: "MMM D, YYYY" # Formats as "Apr 2, 2021"
+---
+
+::: {.w-100 .mx-auto .p-5 .text-center .fs-1}
+A resource for use of computational physics with **Python**, covering many topics in physics.
+
+[Why computational physics?](why-computational-physics.qmd){.btn .btn-primary role="button"}
+
+:::
+
+---
+::: {.container}
+
+<div class="hr-custom"></div>
+
+::: {layout="[1, 1, 1]"}
+
+<div>
+# [{{< fa cubes >}} Modules](/modules)
+IPython Notebooks providing you with the tools to solve your problem...
+</div>
+
+<div>
+# [{{< fa book >}} Examples](/examples)
+IPython Notebooks implementing the numerical methods from the modules...
+</div>
+
+<div>
+# {{< fa upload >}} Recent uploads
+::: {#recent-uploads}
+:::
+</div>
+
+:::
+
+<div class="hr-custom"></div>
+
+<h4 class="text-center">Don't know where to start? Try a [random notebook](/random)!</h4>
+
+:::
