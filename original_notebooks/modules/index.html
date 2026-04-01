@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Modules – NumFys</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-listing/list.min.js"></script>
+<script src="../../site_libs/quarto-listing/quarto-listing.js"></script>
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-f418161beb48e0141c760e455f12af2c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-dd5f6cb1cd510e198035d37ca4517f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-dd5f6cb1cd510e198035d37ca4517f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dd5f6cb1cd510e198035d37ca4517f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script>
+
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    const listingTargetEl = window.document.querySelector('#listing-listing .list');
+    if (!listingTargetEl) {
+      // No listing discovered, do not attach.
+      return; 
+    }
+
+    const options = {
+      valueNames: ['listing-title','listing-author','listing-date','listing-image','listing-description','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      page: 18,
+    pagination: { item: "<li class='page-item'><a class='page page-link' href='#'></a></li>" },
+      searchColumns: ["listing-title","listing-author","listing-date","listing-image","listing-description","listing-categories"],
+    };
+
+    window['quarto-listings'] = window['quarto-listings'] || {};
+    window['quarto-listings']['listing-listing'] = new List('listing-listing', options);
+
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  });
+
+  window.addEventListener('hashchange',() => {
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  })
+  </script>
+<!-- This is what works with MathJax 2.7 (which is ancient but all over the place) -->
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  TeX: { equationNumbers: {autoNumber: "AMS"} },
+  tex2jax: {inlineMath: [ ['$','$'], ["\\(","\\)"] ]}
+});
+</script>
+
+<!-- This is what works with Quarto and MathJax 3+ -->
+<script>
+  MathJax = {
+    tex: {
+      tags: 'ams'  // should be 'ams', 'none', or 'all'
+    }
+  };
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../static/logo.ico" alt="" class="navbar-logo light-content">
+    <img src="../../static/logo.ico" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">NumFys</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../modules/"> 
+<span class="menu-text">Modules</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../examples/index.html"> 
+<span class="menu-text">Examples</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../original_notebooks/modules/index.html" aria-current="page"> 
+<span class="menu-text">Original Notebooks</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        
+    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(29)</span></div></div></div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Modules</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Select a category on the right to filter the techniques by mathematical area.</p>
+
+
+
+
+<div class="quarto-listing quarto-listing-container-grid" id="listing-listing">
+<div class="listing-actions-group">
+    <div class="input-group input-group-sm quarto-listing-filter">
+      <span class="input-group-text"><i class="bi bi-search"></i></span>
+      <input type="text" class="search form-control" placeholder="Filter">
+    </div>
+</div>
+<div class="list grid quarto-listing-cols-3">
+<div class="g-col-1" data-index="0" data-listing-date-sort="1610492400000" data-listing-file-modified-sort="1775059532969" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1720">
+<a href="../../original_notebooks/modules/JuliaIntroduction.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="listing-item-img-placeholder card-img-top" style="height: 150px;">&nbsp;</div>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+A Quick Introduction to the Julia Programming Language
+</h5>
+<div class="card-text listing-description delink">
+<p>A quick tutorial on the Julia programming language aimed at students familiar with Python and NumPy. Similarities and differences in syntax are highlighted, and topics…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Thorvald M. Ballestad, Niels Henrik Aase, Jenny Lunde, Sondre Duna Lundemo, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Jan 13, 2021
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="1" data-listing-date-sort="1517958000000" data-listing-file-modified-sort="1775059533022" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="753">
+<a href="../../original_notebooks/modules/adaptive_runge_kutta_methods.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="adaptive_runge_kutta_methods_files/figure-html/cell-6-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Adaptive Runge-Kutta Methods
+</h5>
+<div class="card-text listing-description delink">
+<p>This module introduces adaptive step size methods and embedded Runge-Kutta pairs for solving ordinary differential equations. By pairing Runge-Kutta methods of orders p and…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Jonas Tjemsland, Andreas Krogen, Håkon Ånes, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Feb 7, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="2" data-listing-date-sort="1571090400000" data-listing-file-modified-sort="1775059533023" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="2" data-listing-word-count-sort="380">
+<a href="../../original_notebooks/modules/basic_plotting.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="basic_plotting_files/figure-html/cell-3-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Basic Plotting in Python using Matplotlib
+</h5>
+<div class="card-text listing-description delink">
+<p>A beginner-level introduction to plotting in Python using the Matplotlib library. Topics covered include basic line plots, plotting mathematical functions, customising axes…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Magnus A. Gjennestad, Vegard Hagen, Aksel Kvaal, Morten Vassvik, Trygve B. Wiig, Peter Berg, Thorvald Ballestad, Niels Henrik Aase, Eilif Sommer Øyre, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Oct 15, 2019
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="3" data-listing-date-sort="1519340400000" data-listing-file-modified-sort="1775059533024" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="554">
+<a href="../../original_notebooks/modules/bisection_method.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="bisection_method_files/figure-html/cell-3-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Bisection Algorithm
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to the bisection algorithm for numerical root finding. The method repeatedly halves an interval guaranteed to contain a root, converging reliably to a…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Magnus A. Gjennestad, Vegard Hagen, Aksel Kvaal, Morten Vassvik, Trygve B. Wiig, Peter Berg
+</div>
+<div class="listing-date">
+Feb 23, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="4" data-listing-date-sort="1516834800000" data-listing-file-modified-sort="1775059533026" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1307">
+<a href="../../original_notebooks/modules/fortran_to_python.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="fortran_to_python_files/figure-html/cell-6-output-2.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Calling Fortran 95 Routines from Python
+</h5>
+<div class="card-text listing-description delink">
+<p>A tutorial on using F2PY to compile Fortran 95 routines and call them from Python scripts. Performance trade-offs between interpreted and compiled languages are discussed…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Magnus H-S Dahle, Henning G. Hugdal, Håkon W. Ånes, Peter Berg
+</div>
+<div class="listing-date">
+Jan 25, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="5" data-listing-date-sort="1613516400000" data-listing-file-modified-sort="1775059533024" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="18" data-listing-word-count-sort="3409">
+<a href="../../original_notebooks/modules/classes_in_Python.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="listing-item-img-placeholder card-img-top" style="height: 150px;">&nbsp;</div>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Classes in Python: An Introduction to Object-Oriented Programming
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to object-oriented programming (OOP) in Python. The module covers the definition and instantiation of classes, inheritance, operator overloading, object…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Thorvald Ballestad, Jenny Lunde, Sondre Duna Lundemo, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Feb 17, 2021
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="6" data-listing-date-sort="1516921200000" data-listing-file-modified-sort="1775059533025" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1330">
+<a href="../../original_notebooks/modules/cubic_splines.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="cubic_splines_files/figure-html/cell-3-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Cubic Splines
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to cubic spline interpolation. Splines are piecewise cubic polynomials with continuous first and second derivatives at the knots. The module derives the…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Jonas Tjemsland, Eilif S. Øyre, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Jan 26, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="7" data-listing-date-sort="1520722800000" data-listing-file-modified-sort="1775059533025" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="621">
+<a href="../../original_notebooks/modules/discrete_fourier_transform.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="listing-item-img-placeholder card-img-top" style="height: 150px;">&nbsp;</div>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Discrete Fourier Transform and Fast Fourier Transform
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to the Discrete Fourier Transform (DFT) and the radix-2 Cooley-Tukey Fast Fourier Transform (FFT) algorithm. The module implements both algorithms, compares…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Jonas Tjemsland, Andreas Krogen, Håkon Ånes, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Mar 11, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="8" data-listing-date-sort="1581202800000" data-listing-file-modified-sort="1775059532968" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="14" data-listing-word-count-sort="2672">
+<a href="../../original_notebooks/modules/Eulers_method_-_updated_module_-_Done_1.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="Eulers_method_-_updated_module_-_Done_1_files/figure-html/cell-4-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Euler’s Method
+</h5>
+<div class="card-text listing-description delink">
+<p>A thorough treatment of Euler’s method for solving ordinary differential equations. The module covers the Taylor-series derivation, local and global truncation errors…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Niels Henrik Aase, Thorvald Ballestad, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Feb 9, 2020
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="9" data-listing-date-sort="1520722800000" data-listing-file-modified-sort="1775059533025" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1013">
+<a href="../../original_notebooks/modules/fixed_point_iteration.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="listing-item-img-placeholder card-img-top" style="height: 150px;">&nbsp;</div>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Fixed-Point Iteration
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to the fixed-point iteration method for root finding. The algorithm rewrites f(x) = 0 as g(x) = x and iterates x_{n+1} = g(x_n). Convergence is guaranteed…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Eilif Sommer Øyre, Jonas Tjemsland, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Mar 11, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="10" data-listing-date-sort="1520722800000" data-listing-file-modified-sort="1775059533027" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="479">
+<a href="../../original_notebooks/modules/implicit_euler.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="implicit_euler_files/figure-html/cell-4-output-2.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Implicit Euler Method
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to the implicit (backward) Euler method for ordinary differential equations. Because the method evaluates the right-hand side at the new time level, a…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Henning G. Hugdal, Magnus H-S Dahle, Håkon W. Ånes, Peter Berg
+</div>
+<div class="listing-date">
+Mar 11, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="11" data-listing-date-sort="1574290800000" data-listing-file-modified-sort="1775059533020" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="10" data-listing-word-count-sort="1904">
+<a href="../../original_notebooks/modules/NumpyIntermediate.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="NumpyIntermediate_files/figure-html/cell-13-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Intermediate NumPy
+</h5>
+<div class="card-text listing-description delink">
+<p>An intermediate-level reference notebook for NumPy. Building on the introductory module, topics include multi-dimensional array reshaping, advanced slicing and indexing…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Thorvald Ballestad, Niels Henrik Aase, Eilif Sommer Øyre, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Nov 21, 2019
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="12" data-listing-date-sort="1576882800000" data-listing-file-modified-sort="1775059533034" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1347">
+<a href="../../original_notebooks/modules/intermediate_plotting_final.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbAAAAEgCAYAAADVKCZpAAAgAElEQVR4nOx9eXRb9Zm2Zjlzzpye6czpzPR0hjKGBFLICqFJSin7WpaylDItw15KWygfLYWaEMKahZQdCiEECIGyJQQSR9607/tiS7YWW7JlbZYta/WmrM/3h3svWu6V7pVvIif5Pee858TyvVeSlfs+erfnFYkICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIjgZAQEBAQMAbjfbdBCJCYAQEBAT1oNG+m0BECIyAgICgHjTadxOICIEREBAQ1ING+24CESEwAgICgnrQaN9NICIERkAwG+zfvx8DAwPweDzEjlMbGBjA/v37Kz77RvtuAhEhMAKC2WBgYADJZBKHDx9u9EshOAI4fPgwkskkBgYGKn7XaN9NICIERkAwG3g8HkJexzkOHz4Mj8dT8XijfTeBiBAYAcFswOTYCI4/EAKbo2jA/wUCguMGhMDYsW3bNsRiMdbfr127FlKp9Ci+ovpBCGyOogH/FwgIjhsc6wR24MCBI3btCy+8EFarlfF3Bw8ePGLPWw4h3iMhsDmKWX+yBAQnMBpNYIODg/je976HO+64A0uWLMFPf/pTTE5OAgCeeeYZfP/738eiRYvwq1/9iq7VXXjhhVi9ejUuuOACvPjii2hpacHKlStx1lln4dJLL0UikQAAPPXUU7jjjjtw+eWXo6mpCbt27cKjjz6KxYsX48orr6Q782w2Gy644AIsX74cV1xxBeLxOHbu3IlvfOMbWLBgAZYtW4apqSk0NTXhmWeewXnnnYdPP/0Ud955J3bu3AkAsFgsOPfcc7F06VKsWLEC+Xy+4r1u2rQJixcvxtKlS9Hc3Ey/F4okk8kkmpqaAMxEfzfffDOuvfZaXHzxxbjlllvQ2tpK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" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Intermediate Plotting in Python
+</h5>
+<div class="card-text listing-description delink">
+<p>An intermediate-level reference guide to Matplotlib in Python. Building on the basic plotting module, topics include figure formatting and style sheets, subplot layouts…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Eilif Sommer Øyre, Thorvald Ballestad, Niels Henrik Aase, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Dec 21, 2019
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="13" data-listing-date-sort="1571004000000" data-listing-file-modified-sort="1775059533034" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="963">
+<a href="../../original_notebooks/modules/introduction_to_numpy.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="introduction_to_numpy_files/figure-html/cell-9-output-2.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Introduction to NumPy
+</h5>
+<div class="card-text listing-description delink">
+<p>A beginner-level introduction to the NumPy library for scientific computing in Python. The module introduces the ndarray data structure, vectorised arithmetic operations…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Thorvald Ballestad, Niels Henrik Aase, Eilif Sommer Øyre, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Oct 14, 2019
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="14" data-listing-date-sort="1517958000000" data-listing-file-modified-sort="1775059533035" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="2" data-listing-word-count-sort="336">
+<a href="../../original_notebooks/modules/linear_algebra_in_python.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<div class="listing-item-img-placeholder card-img-top" style="height: 150px;">&nbsp;</div>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Linear Algebra in Python
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to linear algebra operations in Python using NumPy and numpy.linalg. Topics include matrix creation and arithmetic, matrix powers, transpose, inverse…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Henning G. Hugdal, Håkon W. Ånes, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Feb 7, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="15" data-listing-file-modified-sort="1775059533037" data-listing-reading-time-sort="6" data-listing-word-count-sort="1071">
+<a href="../../original_notebooks/modules/monte_carlo_integration_in_d_dimensions.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="monte_carlo_integration_in_d_dimensions_files/figure-html/cell-5-output-2.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Monte Carlo Integration in D Dimensions
+</h5>
+<div class="card-text listing-description delink">
+<p>A generalisation of Monte Carlo and Riemann sum integration to D dimensions. The volume of the unit hypersphere is used as a benchmark problem, demonstrating the favourable…</p>
+</div>
+<div class="card-attribution card-text-small start">
+<div class="listing-author">
+Tor Nordam
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="16" data-listing-file-modified-sort="1775059533037" data-listing-reading-time-sort="4" data-listing-word-count-sort="606">
+<a href="../../original_notebooks/modules/monte_carlo_integration_1d.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="monte_carlo_integration_1d_files/figure-html/cell-2-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Monte Carlo Integration in One Dimension
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to one-dimensional numerical integration comparing the Riemann sum and Monte Carlo methods with uniform sampling. The module visualises the Riemann sum…</p>
+</div>
+<div class="card-attribution card-text-small start">
+<div class="listing-author">
+Tor Nordam
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="17" data-listing-date-sort="1614553200000" data-listing-file-modified-sort="1775059533019" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="38" data-listing-word-count-sort="7591">
+<a href="../../original_notebooks/modules/ML_from_scratch_tekst.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="ML_from_scratch_tekst_files/figure-html/cell-3-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Neural Network From Scratch
+</h5>
+<div class="card-text listing-description delink">
+<p>A step-by-step implementation of a fully connected neural network from scratch in Python. The module derives and codes the forward pass, activation functions…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Sondre Duna Lundemo, Jenny Lunde, Niels Henrik Aase, Thorvald M. Ballestad, Jon Andreas Støvneng, Brynjulf Owren
+</div>
+<div class="listing-date">
+Mar 1, 2021
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="18" data-listing-date-sort="1520722800000" data-listing-file-modified-sort="1775059533038" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="869">
+<a href="../../original_notebooks/modules/newton_raphson_method.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="newton_raphson_method_files/figure-html/cell-3-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Newton-Raphson Algorithm
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to the Newton-Raphson root-finding algorithm. The method is derived geometrically by following the tangent line to the function, yielding the iterative…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Magnus A. Gjennestad, Vegard Hagen, Aksel Kvaal, Morten Vassvik, Trygve B. Wiig, Peter Berg
+</div>
+<div class="listing-date">
+Mar 11, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="19" data-listing-date-sort="1517958000000" data-listing-file-modified-sort="1775059533041" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1321">
+<a href="../../original_notebooks/modules/partial_differential_equations_two_examples.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="partial_differential_equations_two_examples_files/figure-html/cell-4-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Partial Differential Equations: Two Examples
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to finite-difference discretisation of partial differential equations through two worked examples: the two-dimensional Laplace equation with Dirichlet and…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Henning G. Hugdal, Håkon W. Ånes, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Feb 7, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="20" data-listing-date-sort="1516921200000" data-listing-file-modified-sort="1775059533043" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1192">
+<a href="../../original_notebooks/modules/polynomial_interpolation.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="polynomial_interpolation_files/figure-html/cell-4-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Polynomial Interpolation
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to polynomial interpolation for reconstructing functions from discrete data. The module derives Lagrange interpolation and proves uniqueness of the…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Jonas Tjemsland, Andreas Krogen, Håkon Ånes, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Jan 26, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="21" data-listing-date-sort="1600552800000" data-listing-file-modified-sort="1775059533021" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="18" data-listing-word-count-sort="3513">
+<a href="../../original_notebooks/modules/Quantum_Computing_basics_done.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="Quantum_Computing_basics_done_files/figure-html/cell-3-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Quantum Computing: Basics
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to the basics of quantum computation using IBM’s Qiskit framework. The module covers qubits, superposition, entanglement, single- and multi-qubit gates…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Niels Henrik Aase, Thorvald Ballestad, Jenny Lunde, Sondre Duna Lundemo
+</div>
+<div class="listing-date">
+Sep 20, 2020
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="22" data-listing-date-sort="1517958000000" data-listing-file-modified-sort="1775059533054" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="10" data-listing-word-count-sort="1837">
+<a href="../../original_notebooks/modules/relaxation_methods.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="relaxation_methods_files/figure-html/cell-5-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Relaxation Methods
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to relaxation (iterative) methods for solving elliptic partial differential equations. The Jacobi method, Gauss-Seidel method, and successive over-relaxation…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Jonas Tjemsland, Eilif Sommer Øyre, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Feb 7, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="23" data-listing-date-sort="1572908400000" data-listing-file-modified-sort="1775059532964" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1271">
+<a href="../../original_notebooks/modules/Eulers_method_-_implementation-_done.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="Eulers_method_-_implementation-_done_files/figure-html/cell-4-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Simple Implementation of Euler’s Method
+</h5>
+<div class="card-text listing-description delink">
+<p>A beginner-focused, implementation-only walkthrough of Euler’s method for solving a first-order ordinary differential equation. Bacterial population growth (exponential…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Niels Henrik Aase, Thorvald Ballestad, Eilif Sommer Øyre, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Nov 5, 2019
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="24" data-listing-date-sort="1517958000000" data-listing-file-modified-sort="1775059533035" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1217">
+<a href="../../original_notebooks/modules/iterative_gauss_seidel_method.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="iterative_gauss_seidel_method_files/figure-html/cell-3-output-2.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+The Gauss-Seidel Method
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to the Gauss-Seidel iterative method for solving linear systems Ax = b. The module discusses convergence criteria (diagonal dominance), stopping conditions…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Henning G. Hugdal, Håkon W. Ånes, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Feb 7, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="25" data-listing-date-sort="1517958000000" data-listing-file-modified-sort="1775059533055" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="13" data-listing-word-count-sort="2509">
+<a href="../../original_notebooks/modules/runge_kutta_method.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="runge_kutta_method_files/figure-html/cell-3-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+The Runge-Kutta Method
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to the classical fourth-order Runge-Kutta (RK4) method for solving ordinary differential equations. The module revisits Euler’s method, derives RK4…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Magnus H-S Dahle, Henning G. Hugdal, Håkon W. Ånes, Peter Berg
+</div>
+<div class="listing-date">
+Feb 7, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="26" data-listing-file-modified-sort="1775059533039" data-listing-reading-time-sort="6" data-listing-word-count-sort="1165">
+<a href="../../original_notebooks/modules/numerical_integration.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="numerical_integration_files/figure-html/cell-3-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+The Task
+</h5>
+<div class="card-text listing-description delink">
+title: Trapezoidal and Simpson’s Rule author: - name: Magnus A. Gjennestad - name: Vegard Hagen - name: Aksel Kvaal - name: Morten Vassvik - name: Trygve B. Wiig - name…
+</div>
+<div class="card-attribution card-text-small start">
+<div class="listing-author">
+
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="27" data-listing-date-sort="1516921200000" data-listing-file-modified-sort="1775059533057" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1131">
+<a href="../../original_notebooks/modules/trigonometric_interpolation.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="trigonometric_interpolation_files/figure-html/cell-4-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Trigonometric Interpolation
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to trigonometric interpolation for periodic data. The method is derived using a DFT-based unitary matrix approach, yielding a trigonometric polynomial that…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Jonas Tjemsland, Andreas Krogen, Håkon Ånes, Jon Andreas Støvneng
+</div>
+<div class="listing-date">
+Jan 26, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="28" data-listing-date-sort="1520722800000" data-listing-file-modified-sort="1775059533057" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="634">
+<a href="../../original_notebooks/modules/verlet_integration.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="verlet_integration_files/figure-html/cell-3-output-1.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Verlet Integration
+</h5>
+<div class="card-text listing-description delink">
+<p>An introduction to Verlet integration for solving Newton’s second law (a second-order ODE) directly from the central-difference approximation of the second derivative. The…</p>
+</div>
+<div class="card-attribution card-text-small justify">
+<div class="listing-author">
+Magnus A. Gjennestad, Vegard Hagen, Aksel Kvaal, Morten Vassvik, Trygve B. Wiig, Peter Berg
+</div>
+<div class="listing-date">
+Mar 11, 2018
+</div>
+</div>
+</div>
+</div></a>
+</div>
+</div>
+<div class="listing-no-matching d-none">No matching items</div>
+<nav id="listing-pagination" class="listing-pagination" aria-label="Page Navigation">
+  <ul class="pagination"></ul>
+</nav>
+</div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

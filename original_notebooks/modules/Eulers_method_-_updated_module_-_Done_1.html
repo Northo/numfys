@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Niels Henrik Aase">
+<meta name="author" content="Thorvald Ballestad">
+<meta name="author" content="Jon Andreas Støvneng">
+<meta name="dcterms.date" content="2020-02-09">
+<meta name="keywords" content="Euler’s method, Ordinary differential equations, Truncation error, Stability analysis">
+
+<title>Euler’s Method – NumFys</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-f418161beb48e0141c760e455f12af2c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-dd5f6cb1cd510e198035d37ca4517f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-dd5f6cb1cd510e198035d37ca4517f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dd5f6cb1cd510e198035d37ca4517f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!-- This is what works with MathJax 2.7 (which is ancient but all over the place) -->
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  TeX: { equationNumbers: {autoNumber: "AMS"} },
+  tex2jax: {inlineMath: [ ['$','$'], ["\\(","\\)"] ]}
+});
+</script>
+
+<!-- This is what works with Quarto and MathJax 3+ -->
+<script>
+  MathJax = {
+    tex: {
+      tags: 'ams'  // should be 'ams', 'none', or 'all'
+    }
+  };
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../static/logo.ico" alt="" class="navbar-logo light-content">
+    <img src="../../static/logo.ico" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">NumFys</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../modules/"> 
+<span class="menu-text">Modules</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../examples/index.html"> 
+<span class="menu-text">Examples</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../original_notebooks/modules/index.html"> 
+<span class="menu-text">Original Notebooks</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#theory" id="toc-theory" class="nav-link" data-scroll-target="#theory">Theory</a>
+  <ul class="collapse">
+  <li><a href="#discretization" id="toc-discretization" class="nav-link" data-scroll-target="#discretization">Discretization</a></li>
+  <li><a href="#eulers-method" id="toc-eulers-method" class="nav-link" data-scroll-target="#eulers-method">Euler’s method</a></li>
+  <li><a href="#local-and-global-truncation-errors" id="toc-local-and-global-truncation-errors" class="nav-link" data-scroll-target="#local-and-global-truncation-errors">Local and Global truncation errors</a></li>
+  <li><a href="#instability" id="toc-instability" class="nav-link" data-scroll-target="#instability">Instability</a></li>
+  <li><a href="#higher-order-derivatives" id="toc-higher-order-derivatives" class="nav-link" data-scroll-target="#higher-order-derivatives">Higher order derivatives</a></li>
+  </ul></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Euler’s Method</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Authors</div>
+    <div class="quarto-title-meta-contents">
+             <p>Niels Henrik Aase </p>
+             <p>Thorvald Ballestad </p>
+             <p>Jon Andreas Støvneng </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">February 9, 2020</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+<div>
+  <div class="abstract">
+    <div class="block-title">Abstract</div>
+    <p>A thorough treatment of Euler’s method for solving ordinary differential equations. The module covers the Taylor-series derivation, local and global truncation errors, stability analysis, and the extension to higher-order ODEs via systems of coupled first-order equations.</p>
+  </div>
+</div>
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>Euler’s method, Ordinary differential equations, Truncation error, Stability analysis</p>
+  </div>
+</div>
+
+</header>
+
+
+<hr>
+<p>This notebook gives a more thorough walkthrough of the theoretical aspects of Euler’s method as well as providing a slightly more advanced code than our other notebook on Euler’s method, which focuses on the <em><a href="https://nbviewer.jupyter.org/urls/www.numfys.net/media/notebooks/Eulers_method_-_implementation-_done.ipynb">implementation of Euler’s method</a></em>. We will illustrate how one can use this simple numerical method to solve higher order differential equations, as well as explaining the notions of instability and local and global truncation errors. ___</p>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Solving differential equation is at the heart of both physics and mathematics. Ordinary differential equations, ODEs for short, appear in all kinds of problems in physics, whether it being Newtonian mechanics (where we try to find the equations of motion), electromagnetic theory, or quantum mechanics. However, more often than not, these ODEs do not have analytical solutions, and we have to solve them numerically. In this notebook we will give an extensive review of Euler’s method, the simplest algorithm for solving ODEs. In contrast with our other notebook on Euler’s method, <em><a href="https://nbviewer.jupyter.org/urls/www.numfys.net/media/notebooks/Eulers_method_-_implementation-_done.ipynb">Simple implementation of Euler’s method</a></em>, we will cover the algorithm quite thoroughly as we will show the derivation of the method, error estimates, and stability. Lastly, we will show how we can use Euler’s method to solve higher order differential equations, by reducing them to a system of first order differential equations.</p>
+<p>Let’s start by giving a concrete example on what kind of problem we wish to solve. Consider the first order differential equation</p>
+<p><span class="math display">\[\begin{equation}
+\frac{d}{dt} y(t) = g(y(t), t),
+\label{genODE}
+\end{equation}\]</span> where <span class="math inline">\(y(t)\)</span> is the function we want to calculate, and <span class="math inline">\(g(y(t), t)\)</span> is a function that can depend on <span class="math inline">\(y(t)\)</span>, but it also might have explicit time dependence. If we have the initial condition <span class="math inline">\(y(0) = y_0\)</span>, how do we solve <span class="math inline">\(\eqref{genODE}\)</span>? Analytically there exists a multitude of different schemes to solve these kinds of equations, all with their own limitations and areas of use. An example of this is the <em><a href="https://en.wikipedia.org/wiki/Integrating_factor">Integrating factor</a></em>, which is a scheme that the reader might already be familiar with. However, all these analytical schemes depend on the <strong>existence</strong> of an analytical solution. By solving equation <span class="math inline">\(\eqref{genODE}\)</span> numerically we are not restricted to these kinds of ODEs, and thus we have opened a Pandora’s box of new ODEs that we can solve!</p>
+</section>
+<section id="theory" class="level2">
+<h2 class="anchored" data-anchor-id="theory">Theory</h2>
+<section id="discretization" class="level3">
+<h3 class="anchored" data-anchor-id="discretization">Discretization</h3>
+<p>One of the downsides by using numerical schemes to solve ODEs is that we have to <em>discretize</em> our time variables. This means that the time variable <span class="math inline">\(t\)</span>, only can take a set of predetermined discrete time values, called grid points, it is no longer a continuous variable. We define this set of possible time values to be on the form</p>
+<p><span class="math display">\[
+t_n = t_0 + nh, \quad \mathrm{with} \quad n = 0, 1, 2,..., N,
+\]</span></p>
+<p>where <span class="math inline">\(t_0\)</span> often the time value where we know our initial condition, and <span class="math inline">\(h\)</span> is the size between adjacent discrete time values. The relation between <span class="math inline">\(N\)</span> and <span class="math inline">\(h\)</span> is given by</p>
+<p><span class="math display">\[\begin{equation}
+h = \frac{t_N - t_0}{N},
+\label{h&amp;N}
+\end{equation}\]</span></p>
+<p>where <span class="math inline">\(N + 1\)</span> is the number of discrete time points we have in our simulation (where the + 1 appears due to our choice of zero-indexing) , while <span class="math inline">\(t_N\)</span> denote the largest time value we have in our simulation. You might think of <span class="math inline">\(h\)</span> as the coarseness of our time variable; the smaller <span class="math inline">\(h\)</span>, the more grid points we need to cover the same time interval. For instance, if we want to discretize the interval <span class="math inline">\([0,1]\)</span> such that we have grid points every 0.01 seconds, i.e.&nbsp;the distance between grid points is 0.01 (recall that this is our definition of <span class="math inline">\(h\)</span>), we use equation <span class="math inline">\(\eqref{h&amp;N}\)</span>, to deduce that we need <span class="math inline">\(N=100\)</span>. In general, our numerical approximation will be better if we choose a small <span class="math inline">\(h\)</span>. Note as the size of <span class="math inline">\(h\)</span> decreases, the number of discrete time values between <span class="math inline">\(t_0\)</span> and <span class="math inline">\(t_N\)</span> increases. We pay for the increased level of precision by increasing the number of calculations needed, thus increasing the runtime of our program. It is highly encouraged to reflect over what the necessary coarseness of our discretized time variable before solving a problem.</p>
+</section>
+<section id="eulers-method" class="level3">
+<h3 class="anchored" data-anchor-id="eulers-method">Euler’s method</h3>
+<p>There are several ways to derive Euler’s method. Here we present a proof which revolve around Taylor series, thus basic calculus is required to follow the proof. Any “nice” (We do not elaborate what this requires) function <span class="math inline">\(y(t)\)</span> can be written as</p>
+<p><span class="math display">\[\begin{equation}
+y(t) = \sum_{n=0}^{\infty} \frac{y^{(n)}(t_0)}{n!}(t-t_0)^n, = y(t_0) + \frac{y'(t_0)}{1!}(t-t_0) + \frac{y''(t_0)}{2!}(t-t_0)^2 + ...
+\label{Taylor}
+\end{equation}\]</span></p>
+<p>where <span class="math inline">\(t_0\)</span> is an arbitrary value. We say that we expand <span class="math inline">\(y(t)\)</span> around <span class="math inline">\(t_0\)</span>. Now we use Taylor’s theorem and truncate the series at the first order</p>
+<p><span class="math display">\[\begin{equation}
+y(t_0 + h) = y(t_0) + \frac{y'(t_0)}{1!}h + \frac{1}{2!}h^2 y''(\tau),
+\label{Taylor_trunc}
+\end{equation}\]</span></p>
+<p>for some <span class="math inline">\(\tau \in [t_0, t_0 + h]\)</span>. Reshuffling equation <span class="math inline">\(\eqref{Taylor_trunc}\)</span>, and solving for <span class="math inline">\(y'(t_0)\)</span> we get</p>
+<p><span class="math display">\[\begin{equation}
+y'(t_0) = \frac{y(t_0 + h)- y(t_0)}{h} + \mathcal{O}(h),
+\label{deriv}
+\end{equation}\]</span></p>
+<p>where we use <em><a href="https://en.wikipedia.org/wiki/Big_O_notation">big O notation</a></em>. Now we use the essential idea of Euler’s method, from <span class="math inline">\(\eqref{genODE}\)</span>, we know the exact expression of <span class="math inline">\(y'(t_0)\)</span> because we know that <span class="math inline">\(y'(t) = g(y(t), t)\)</span>! Inserting this into <span class="math inline">\(\eqref{deriv}\)</span> and solving for <span class="math inline">\(y(t_0 + h)\)</span> we get</p>
+<p><span class="math display">\[\begin{equation}
+y(t_0 + h) = y(t_0) + h g(y(t_0), t_0) + \mathcal{O}(h^2).
+\label{next_step}
+\end{equation}\]</span></p>
+<p>Thus, by equation <span class="math inline">\(\eqref{next_step}\)</span> we have an estimate for what the value of <span class="math inline">\(y\)</span> is at our first grid point <span class="math inline">\(t= t_0 + h\)</span>! By choosing <span class="math inline">\(h\)</span> small enough (and hoping that the $ $ term is not too large), our estimate will be quite precise. Neglecting the $ $ term, we write</p>
+<p><span class="math display">\[\begin{equation}
+y(t_0 + h) \approx y(t_0) + h g(y(t_0), t_0).
+\label{next_step_ish}
+\end{equation}\]</span></p>
+<p>If we have our initial condition at <span class="math inline">\(t_0\)</span> and denote this value as <span class="math inline">\(y_0\)</span>, we can use Euler’s method to find an approximation of <span class="math inline">\(y\)</span> at <span class="math inline">\(t_1 = t_0 +h\)</span>. <span class="math inline">\(y\)</span> at <span class="math inline">\(t_1\)</span> is denoted as <span class="math inline">\(y_1\)</span>. This approximation can be calculated by the formula</p>
+<p><span class="math display">\[
+y_1 = y_0 + hg(y_0).
+\]</span></p>
+<p>Now, to find the population size <span class="math inline">\(y_2\)</span> at <span class="math inline">\(t_2 = t_1 + h = t_0 + 2h\)</span>, we use the same formula, but with <span class="math inline">\(y_1\)</span> instead of <span class="math inline">\(y_0\)</span></p>
+<p><span class="math display">\[
+y_2 = y_1 + h g(y_1).
+\]</span></p>
+<p>The most general form of Euler’s method is written as</p>
+<p><span class="math display">\[\begin{equation}
+y_{n+1} = y_n + h g(y_n).
+\label{Euler}
+\end{equation}\]</span></p>
+<p>Now we will illustrate how to implement Euler’s method by using the same example as in our <em><a href="https://nbviewer.jupyter.org/urls/www.numfys.net/media/notebooks/Eulers_method_-_implementation-_done.ipynb">Implementation of Euler’s method notebook</a></em>.</p>
+<p><span class="math display">\[\begin{equation}
+\frac{dy}{dt} = ky(t),
+\label{ODE}
+\end{equation}\]</span></p>
+<p>where <span class="math inline">\(k=\mathrm{ln}(2)\)</span> and <span class="math inline">\(y(0) = 1\)</span>. In the previous notebook we said that <span class="math inline">\(y(t)\)</span> was the population size of a bacterial colony at time <span class="math inline">\(t\)</span>, and we repeat the notation here. We can solve equation <span class="math inline">\(\eqref{ODE}\)</span> analytically to obtain <span class="math inline">\(y(t) = 2^t\)</span>, so we have something to compare our numerical results to.</p>
+<div id="cell-5" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Importing the necessary libraries</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np  <span class="co"># NumPy is used to generate arrays and to perform some mathematical operations</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt  <span class="co"># Used for plotting results</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Updating figure params</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>newparams <span class="op">=</span> {</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"figure.figsize"</span>: (<span class="dv">15</span>, <span class="dv">7</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"axes.grid"</span>: <span class="va">False</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"lines.markersize"</span>: <span class="dv">10</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"lines.linewidth"</span>: <span class="dv">2</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"font.size"</span>: <span class="dv">15</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mathtext.fontset"</span>: <span class="st">"stix"</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"font.family"</span>: <span class="st">"STIXGeneral"</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"figure.dpi"</span>: <span class="dv">200</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>plt.rcParams.update(newparams)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-6" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> step_Euler(y, h, f):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Performs a single step of Euler's method.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">            y: Numerical approximation of y at time t</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co">            h: Step size</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">            f: RHS of our ODE (RHS = Right hand side). Can be any function that only has y as a variable.</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co">            next_y: Numerical approximation of y at time t+h</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    next_y <span class="op">=</span> y <span class="op">+</span> h <span class="op">*</span> f(y)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> next_y</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> full_Euler(h, f, y_0<span class="op">=</span><span class="dv">1</span>, start_t<span class="op">=</span><span class="dv">0</span>, end_t<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""A full numerical aproximation of an ODE in a set time interval. Performs consecutive Euler steps</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co">    with step size h from start time until the end time. Also takes into account the initial values of the ODE</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="co">            h: Step size</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="co">            f: RHS of our ODE</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="co">            y_0 : Initial condition for y at t = start_t</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="co">            start_t : The time at the initial condtion, t_0</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co">            end_t : The end of the interval where the Euler method is perfomed, t_N</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co">            y_list: Numerical approximation of y at times t_list</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="co">            t_list: Evenly spaced discrete list of time with spacing h.</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="co">                    Starting time = start_t, and end time = end_t</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Number of discretisation steps</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    N <span class="op">=</span> <span class="bu">int</span>((end_t <span class="op">-</span> start_t) <span class="op">/</span> h)</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Following the notation in the theory, we have N+1 discrete time values linearly spaced</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    t_list <span class="op">=</span> np.linspace(start_t, end_t, N <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Initialise array to store y-values</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    y_list <span class="op">=</span> np.zeros(N <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Assign initial condition to first element</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>    y_list[<span class="dv">0</span>] <span class="op">=</span> y_0</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Assign the rest of the array using N Euler_steps</span></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, N):</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>        y_list[i <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> step_Euler(y_list[i], h, f)</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> y_list, t_list</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Now that we have our functions defined, we only need to define our RHS (Right hand side) of our differential equation, which we in the theory part denoted as <span class="math inline">\(g(y)\)</span>.</p>
+<div id="cell-8" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> g(y):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Defines the right hand side of our differential equation. In our case of bacterial growth, g(y) = k*y</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">            y: Numerical approximation of y at time t</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">            growth_rate: Current population size multiplied with a constant of proportionality.</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co">            In this case this is equal to ln(2)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    growth_rate <span class="op">=</span> np.log(<span class="dv">2</span>) <span class="op">*</span> y</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> growth_rate</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Now we can find the the numerical results from Euler's method</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co"># and compare them to the analytical solution</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Input parameters</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>y_0 <span class="op">=</span> <span class="dv">1</span>  <span class="co"># Initial population size, i.e. a single bacteria</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="fl">0.01</span>  <span class="co"># Step size</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>t_0 <span class="op">=</span> <span class="dv">0</span>  <span class="co"># We define the time at our initial observation as 0</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>t_N <span class="op">=</span> <span class="dv">10</span>  <span class="co"># 10 days after our initial observation of a single bacteria</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculating results from Euler and plotting them</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>y_list, t_list <span class="op">=</span> full_Euler(h, g, y_0, t_0, t_N)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>plt.plot(t_list, y_list, label<span class="op">=</span><span class="st">"Numerical"</span>, linewidth<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="co"># Plotting the analytical solution derived earlier</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>plt.plot(t_list, np.power(<span class="dv">2</span>, t_list), label<span class="op">=</span><span class="st">"Analytical"</span>, linewidth<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="co"># Making the plot look nice</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"The population size of a bacterial colony as a function of time"</span>)</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs"> </span><span class="pp">[days]</span><span class="vs">"</span>)</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">y</span><span class="dv">$</span><span class="vs"> </span><span class="pp">[# bacteria]</span><span class="vs">"</span>)</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Let's see how far off our numerical approximation is after 5 days.</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>last_analytical <span class="op">=</span> np.power(</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span>, t_list[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>)  <span class="co"># Extracting the last element of the analytical solution</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>last_numerical <span class="op">=</span> y_list[<span class="op">-</span><span class="dv">1</span>]  <span class="co"># Extracting the last element of the numerical solution</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>    <span class="st">"After 10 days, our numerical approximation of bacterias is off by: </span><span class="sc">%.2f</span><span class="st">"</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>    <span class="op">%</span> (last_analytical <span class="op">-</span> last_numerical)</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Eulers_method_-_updated_module_-_Done_1_files/figure-html/cell-4-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>After 10 days, our numerical approximation of bacterias is off by: 24.20</code></pre>
+</div>
+</div>
+<p>We see that our model fares quite well with a step size <span class="math inline">\(h=0.0
+1\)</span>, as it only deviates from the analytical solution by 24 bacteria cells, or 2.4 %. Using a smaller <span class="math inline">\(h\)</span> would yield a smaller error, and this is the next theoretical aspect we will consider.</p>
+</section>
+<section id="local-and-global-truncation-errors" class="level3">
+<h3 class="anchored" data-anchor-id="local-and-global-truncation-errors">Local and Global truncation errors</h3>
+<p>In the previous theory section, we showed the following relations</p>
+<p><span class="math display">\[\begin{equation}
+y(t_0 + h) = y(t_0) + h g(y(t_0), t_0) + \mathcal{O}(h^2)
+\\
+y(t_0 + h) \approx y(t_0) + h g(y(t_0), t_0).
+\label{Euler_approx}
+\end{equation}\]</span></p>
+<p>The first equation is <strong>exact</strong>, while the other is an approximation. The method of Taylor-expanding a function and truncating it at a certain order is widely used in physics (in fact it is the cornerstone in almost every field in physics). However, it is important to study the consequences of this approximation.</p>
+<p>In numerical analysis, an important concept is the <strong>local</strong> truncation error. This describes the error we make after each time step. If we have the initial condition <span class="math inline">\(y_0\)</span>, we can use our numerical scheme to find an approximation of what <span class="math inline">\(y(t_0 + h)\)</span> ought to be, denoted <span class="math inline">\(y_{approx}(t_0+h)\)</span>. This is what we do in the second line above. If we then compare this approximation to the <strong>exact</strong> solution (i.e.&nbsp;the first line), denoted <span class="math inline">\(y_{exact}(t_0 + h)\)</span>, we can find the local truncation error at the first time step, denoted <span class="math inline">\(\tau_1\)</span></p>
+<p><span class="math display">\[\begin{equation}
+\tau_1 = \mid y_{exact}(t_0 + h) - y_{approx}(t_0 + h) \mid.
+\label{local_trunc_error}
+\end{equation}\]</span></p>
+<p>Using equation <span class="math inline">\(\eqref{Euler_approx}\)</span>, we see that <span class="math inline">\(\tau_1 = \mathcal{O}(h^2)\)</span>. Thus our local truncation error is of the second order, meaning that if use a <span class="math inline">\(h\)</span> that is only half of the original <span class="math inline">\(h\)</span>, the local truncation error would be one forth of the original size.</p>
+<p>Analogous to the local truncation error, we have the <strong>global</strong> truncation error. At each time step of our numerical simulation, we will have an approximation of <span class="math inline">\(y(t)\)</span> at <span class="math inline">\(t=t_n\)</span>, denoted <span class="math inline">\(y_{approx}(t_n)\)</span>. The global truncation error, <span class="math inline">\(e_n\)</span>. is defined as</p>
+<p><span class="math display">\[\begin{equation}
+e_n = \mid y_{exact}(t_n) - y_{approx}(t_n) \mid.
+\label{global_trunc_error}
+\end{equation}\]</span></p>
+<p>Equation <span class="math inline">\(\eqref{global_trunc_error}\)</span> describes how far off our numerical scheme is to the exact solution. Note that the global truncation error is not the sum of all the local truncation errors, but rather the accumulation of errors made in each step (i.e.&nbsp;the sum of the local truncation errors <strong>if</strong> they were defined without the absolute value). Here we present a somewhat heuristic approach to find <span class="math inline">\(e_n\)</span>. If we know our local truncation error is of the order <span class="math inline">\(\mathcal{O}(h^2)\)</span>, we know that for each time step we get the error <span class="math inline">\(ah^2\)</span>, where <span class="math inline">\(a\)</span> is just some constant. In order to get to <span class="math inline">\(t_N\)</span>, we need to make <span class="math inline">\(N\)</span> steps, and using equation <span class="math inline">\(\eqref{h&amp;N}\)</span> we see that the number of steps needed is inversely proportional to <span class="math inline">\(h\)</span>. Thus the accumulated error <span class="math inline">\(e_N = ah^2 \frac{1}{h} = a h\)</span>. Hence, our conclusion is that the global truncation error for the Euler’s method is of the order <span class="math inline">\(\mathcal{O}(h)\)</span>. Note that this relation holds in general. If a ODE scheme has local truncation error <span class="math inline">\(\mathcal{O}(h^{p+1})\)</span>, the global truncation error is <span class="math inline">\(\mathcal{O}(h^{p})\)</span>.</p>
+<p>Now, let’s put the theory derived here into practice! The following code might slightly more technical than what we have done until now, but is well worth the effort as we rediscover our theoretical results.</p>
+<div id="cell-11" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> prettytable <span class="im">import</span> (</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    PrettyTable,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>)  <span class="co"># This is imported solely to get the output on a nice format</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> trunc_errors(f, base<span class="op">=</span><span class="dv">2</span>, h_max_log<span class="op">=-</span><span class="dv">1</span>, h_min_log<span class="op">=-</span><span class="dv">6</span>, y_0<span class="op">=</span><span class="dv">1</span>, start_t<span class="op">=</span><span class="dv">0</span>, end_t<span class="op">=</span><span class="dv">2</span>):</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""A full numerical approximation of an ODE in a set time interval. Performs consecutive Euler steps</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">    with step size h from start time until the end time. Also takes into account the initial values of the ODE.</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns both the local and global truncation error for each step size.</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co">            f: RHS of our ODE</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co">            base: The base of our logspace, our h_list is created by taking: base **(h_list_log)</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co">            h_min_log: Our smallest element in our h_list is defined by: base**(h_min_log)</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co">            h_max_log: Our largest element in our h_list is defined by: base**(h_max_log)</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co">            y_0 : Initial condition for y at t = start_t</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co">            start_t : The time at the initial condition, t_0</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="co">            end_t : The end of the interval where the Euler method is performed, t_N</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="co">            t: Table containing the time step size, the global truncation error and the local truncation error</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    K <span class="op">=</span> h_max_log <span class="op">-</span> h_min_log <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    h_list <span class="op">=</span> np.logspace(</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        h_min_log, h_max_log, K, base<span class="op">=</span>base</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    )  <span class="co"># Crates an array that is evenly spaced on a logscale</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> PrettyTable([<span class="st">"h"</span>, <span class="st">"Global truncation error"</span>, <span class="st">"Local truncation error"</span>])</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(h_list)):</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>        y_list, t_list <span class="op">=</span> full_Euler(</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>            h_list[i], g, y_0, start_t, end_t</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>        )  <span class="co"># Runs Euler Algorithm with a given h</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>        analytic_list <span class="op">=</span> np.power(<span class="dv">2</span>, t_list)</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Want to format our output nicely, thus we need to add h, Global trunc error</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>        <span class="co"># and Local trunc error (for the first time step) to our row</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>        t.add_row(</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>            [</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>                h_list[i],</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>                np.<span class="bu">abs</span>(y_list[<span class="op">-</span><span class="dv">1</span>] <span class="op">-</span> analytic_list[<span class="op">-</span><span class="dv">1</span>]),</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>                np.<span class="bu">abs</span>(y_list[<span class="dv">1</span>] <span class="op">-</span> analytic_list[<span class="dv">1</span>]),</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>            ]</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>    t.sortby <span class="op">=</span> <span class="st">"h"</span>  <span class="co"># Formatting the table</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>    t.reversesort <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(t)</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> trunc_errors(g, <span class="dv">2</span>, h_min_log<span class="op">=-</span><span class="dv">8</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>+------------+-------------------------+------------------------+
+|     h      | Global truncation error | Local truncation error |
++------------+-------------------------+------------------------+
+|    0.5     |    0.7120865983468994   |  0.06763997209312245   |
+|    0.25    |   0.40885068263221713   |  0.015920319862734678  |
+|   0.125    |   0.22086218920020384   |  0.003864335095264515  |
+|   0.0625   |   0.11506573325497316   | 0.0009520836424172785  |
+|  0.03125   |   0.05876725013275852   | 0.00023629926161827797 |
+|  0.015625  |   0.029702418263456654  | 5.886135545130067e-05  |
+| 0.0078125  |   0.014932231644601224  | 1.4688764678139066e-05 |
+| 0.00390625 |   0.007486540203270664  |  3.66887614022815e-06  |
++------------+-------------------------+------------------------+</code></pre>
+</div>
+</div>
+<p>Clearly, the global truncation error is of order <span class="math inline">\(\mathcal{O}(h)\)</span> as each time we cut <span class="math inline">\(h\)</span> in half, the corresponding truncation error is also cut in half, while the local truncation error is one forth of the previous.</p>
+<p>The order of the global truncation error is what defines the <strong>order</strong> of a numerical method to solve ODEs. We say that Euler’s method is a first-order method. There exists a multitude of different ways to solve ODEs, where Euler’s method is the simplest. In our notebook <em><a href="https://nbviewer.jupyter.org/urls/www.numfys.net/media/notebooks/projectile_motion.ipynb">Projectile motion</a></em>, we demonstrate how we can use the forth order Runge-Kutta method (We also have a notebook that describes the more theoretical aspects of <em><a href="https://nbviewer.jupyter.org/urls/www.numfys.net/media/notebooks/runge_kutta_method.ipynb">Runge-Kutta methods</a></em> ).</p>
+<p>For numerical work that is more sensitive to errors (for example long simulations of planetary motions), the additional work of implementing a higher order method is well worth the investment, as the number of required time steps is often way lower.</p>
+</section>
+<section id="instability" class="level3">
+<h3 class="anchored" data-anchor-id="instability">Instability</h3>
+<p>We will now demonstrate a simple theoretical example that illustrates how Euler’s method may break down, i.e.&nbsp;the numerical solution starts to deviate from the exact solution in dramatic ways. Usually, this happens when the numerical solution grows large in magnitude while the exact solution remains small.</p>
+<p>Let’s look at the ODE</p>
+<p><span class="math display">\[
+\frac{dy}{dt} = -y \quad \mathrm{with} \quad y(0) = 1.
+\]</span></p>
+<p>Trivially, this has the exact solution <span class="math inline">\(y(t) = \mathrm{e}^{-t}\)</span>. However if look what happens with a single step in Euler’s method using equation <span class="math inline">\(\eqref{Euler}\)</span></p>
+<p><span class="math display">\[\begin{equation}
+y_{n+1} = y_n + h g(y_n) = y_n - h y_n = (1-h) y_n.
+\end{equation}\]</span></p>
+<p>Observe that for <span class="math inline">\(h=1\)</span>, our solution simply becomes zero right away, if <span class="math inline">\(h&gt;1\)</span>, our solution will oscillate between positive and negative values. If <span class="math inline">\(h&gt;2\)</span> our solution will grow without bound (in absolute value), while it oscillates between positive and negative values. All three of these cases are drastically different from the exact solution! In this notebook we will not go into further detail on instability, but we chose to include this example to demonstrate how numerical methods will fail under certain conditions.</p>
+</section>
+<section id="higher-order-derivatives" class="level3">
+<h3 class="anchored" data-anchor-id="higher-order-derivatives">Higher order derivatives</h3>
+<p>Lastly we will introduce how it is possible to use Euler’s method to solve higher order differential equations. Unfortunately, there is a bit of ambiguity with regard to the nomenclature here. We have already talked about the <strong>order of our ODE solver</strong>, but now we introduce the <strong>order of the differential equation</strong> we want to solve. The order of the latter is simply the highest order derivative that appear in our ODE. For example, the ODE</p>
+<p><span class="math display">\[
+\frac{d^3y}{dt^3} + \frac{dy}{dt} = -y,
+\]</span> is of the third order.</p>
+<section id="example-metal-sphere-dropped-from-the-thermosphere" class="level4">
+<h4 class="anchored" data-anchor-id="example-metal-sphere-dropped-from-the-thermosphere">Example: Metal sphere dropped from the Thermosphere</h4>
+<p>In this (highly constructed) example, we will drop a metal sphere from the thermosphere, and study its trajectory towards the earth surface. The upomst layers of the thermosphere is 400 Km from the surface of the earth. Using Newtons formula for gravity, we can calculate that the gravitational constant up here is 8.70 m/s^2, while at the earth’s surface it is 9.82 m/s^2. Thus, we need to update our value for the gravitational force, denoted <span class="math inline">\(F_G\)</span>, while the sphere falls.</p>
+<p>We also need to account for the drag force exerted on the sphere, denoted as <span class="math inline">\(F_D\)</span>. Let’s write Newton’s second equation in order do find the equations of motion</p>
+<p><span class="math display">\[\begin{equation}
+ma = m \frac{d^2y}{dt^2} = F_D + F_G = Dv^2 - \frac{GmM}{y^2}.
+\label{N2_first}
+\end{equation}\]</span></p>
+<p>Here we denote <span class="math inline">\(D\)</span> as the drag coefficient, <span class="math inline">\(v\)</span> as the speed of the sphere, <span class="math inline">\(G\)</span> as the (proper) gravitational constant, and <span class="math inline">\(m\)</span> and <span class="math inline">\(M\)</span> as the mass of the sphere and of the earth respectively. Note that the y-axis points away from the earth. Reshuffling equation <span class="math inline">\(\eqref{N2_first}\)</span> slightly, we find</p>
+<p><span class="math display">\[\begin{equation}
+\frac{d^2y}{dt^2} = \frac{D}{m} v^2 - \frac{GM}{y^2}.
+\label{N2_sec}
+\end{equation}\]</span></p>
+<p>This form is still not quite ready for using our algorithm from previously, so we will use a final trick. We simply note <span class="math inline">\(\frac{dy}{dt} = v\)</span> and rewrite equation <span class="math inline">\(\eqref{N2_sec}\)</span> one final time as <strong>two</strong> equations.</p>
+<p><span class="math display">\[\begin{equation}
+\frac{dy}{dt} = v
+\\
+\frac{dv}{dt} = \frac{D}{m} v^2 - \frac{GM}{y^2}.
+\label{SysODE}
+\end{equation}\]</span></p>
+<p>We have reduced our second order differential equations to a set of two first order equations! Note that we still need two initial conditions, <span class="math inline">\(y_0\)</span> and <span class="math inline">\(v_0\)</span>. Applying Euler’s method on these two equations we arrive at</p>
+<p><span class="math display">\[\begin{equation}
+y_{n+1} = y_n + h v_n
+\\
+v_{n+1} = v_n + h [ \frac{D}{m} v_n^2 - \frac{GM}{y_n^2}].
+\label{SysODE_Euler}
+\end{equation}\]</span></p>
+<p>This can be further generalized to solving a Nth order differential equations into a system of <span class="math inline">\(N\)</span> first order differential equation and is a powerful tool for solving higher order ODEs. We will now introduce the conventional notation for solving higher order ODEs by introducing the vector <span class="math inline">\(\vec{w_n}\)</span> defined as</p>
+<p><span class="math display">\[
+\vec{w_n} = \begin{bmatrix}y_n \\ v_n\end{bmatrix}.
+\]</span></p>
+<p>Let <span class="math inline">\(f\)</span> be a function that transforms our <span class="math inline">\(w_n\)</span> as described by equation <span class="math inline">\(\eqref{SysODE_Euler}\)</span>,</p>
+<p><span class="math display">\[
+f(\vec{w_n} ) = f \begin{bmatrix}y_n \\ v_n\end{bmatrix} = \begin{bmatrix}v_n \\ \frac{D}{m} v_n^2 - \frac{GM}{y_n^2}\end{bmatrix}.
+\]</span></p>
+<p>with no time dependence, such that <span class="math display">\[
+\dot{\vec{w_n}}=f(\vec{w_n}).
+\]</span> For the interested reader, we expand more on this subject in the notebooks <em><a href="https://nbviewer.jupyter.org/urls/www.numfys.net/media/notebooks/projectile_motion.ipynb">Projectile motion</a></em> and <em><a href="https://nbviewer.jupyter.org/urls/www.numfys.net/media/notebooks/runge_kutta_method.ipynb">Runge-Kutta methods</a></em>. By implementing the function <span class="math inline">\(f\)</span> as our right hand side of our ODE and by slightly tweaking our previous functions we can study the trajectory of our sphere.</p>
+<div id="cell-15" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Higher order differential equations</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> step_Euler_high(w, t, h, f, deg):</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Performs a single step of Euler's method on vector form.</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co">            w: Numerical approximation of w at time t</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co">            t: The time the Euler step is preformed at</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co">            h: Step size</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="co">            f: RHS of our ODE</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="co">            next_w: Numerical approximation of x at time t+h</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    next_w <span class="op">=</span> w <span class="op">+</span> h <span class="op">*</span> f(w, t, deg)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> next_w</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="co"># We are going to store data in matrix form, so we illustrate the structure of the matrix here for clarity</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="co"># The matrix M will have the following form when completly filled with data:</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="co"># M[ROW, COLUMN]</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="co"># The number of rows is equal to the degree of the ODE, denoted k</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Here we show how it will look for the problem discussed above</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="co">#           N COLUMNS</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="co">#    -----------------------------------</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a><span class="co">#   | y0   y1   y2   ...  y_N-2   y_N-1</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a><span class="co">#   | v0   v1   v2   ...  v_N-2   v_N-1</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="co"># Writing ":" in M[ROWS, COLUMNS] such as M[:, 0] returns an array containing</span></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a><span class="co"># the first column. M[0, :] returns the first row</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> full_Euler_high(h, f, init_cond, start_t<span class="op">=</span><span class="dv">0</span>, end_t<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""A full numerical approximation of an ODE in a set time interval.Performs consecutive Euler steps</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a><span class="co">    with step size h from start time until the end time. Also takes into account the initial values of the ODE</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="co">            h: Step size</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a><span class="co">            f: RHS of our ODE (vector function)</span></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a><span class="co">            init_cond: Array containing the necessary initial conditions</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a><span class="co">            start_t : The time at the initial condition</span></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a><span class="co">            end_t : The end of the interval where the Euler method is performed</span></span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a><span class="co">            M: Matrix with number of rows equal to the order of the ODE, and N columns</span></span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a><span class="co">            Contains the numerical approximation of the variable we wish to solve at times t_list</span></span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a><span class="co">            t_list: Evenly spaced discrete time list with spacing h, starting time = start_t, and end time = end_t</span></span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>    deg <span class="op">=</span> <span class="bu">len</span>(</span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a>        init_cond</span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a>    )  <span class="co"># The order of the ODE is equal to the number of initial conditions we need</span></span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a>    N <span class="op">=</span> <span class="bu">int</span>((end_t <span class="op">-</span> start_t) <span class="op">/</span> h)</span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a>    t_list <span class="op">=</span> np.linspace(start_t, end_t, N <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a>    M <span class="op">=</span> np.zeros(</span>
+<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a>        (deg, N <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a>    )  <span class="co"># Matrix storing the values of the variable we wish to solve for</span></span>
+<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a>    <span class="co"># (the zeroth derivative), as well as the higher order derivatives</span></span>
+<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a>    M[:, <span class="dv">0</span>] <span class="op">=</span> init_cond  <span class="co"># Storing the initial conditions</span></span>
+<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, N):</span>
+<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a>        M[:, i <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> step_Euler_high(</span>
+<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a>            M[:, i], t_list[i], h, f, deg</span>
+<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a>        )  <span class="co"># Running N Euler steps</span></span>
+<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> M, t_list</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-16" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> <span class="fl">0.0025</span>  <span class="co"># Drag coefficient</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> <span class="dv">1</span>  <span class="co"># mass of the metal sphere</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>M_earth <span class="op">=</span> <span class="fl">5.97</span> <span class="op">*</span> <span class="dv">10</span><span class="op">**</span><span class="dv">24</span>  <span class="co"># Mass of the earth</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>G <span class="op">=</span> <span class="fl">6.67</span> <span class="op">*</span> <span class="dv">10</span> <span class="op">**</span> (<span class="op">-</span><span class="dv">11</span>)  <span class="co"># Gravitational constant</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> g(w, t, deg):</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Defines the right hand side of our differential equation. In our case it is a vector function that</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">    determines the equation of motion.</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">        Parameters:</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co">                w: Numerical approximation of w at time t</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co">                t: Time, not relevant here as we have no explicit time dependence</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co">                deg: Degree of the ODE we wish to solve</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co">            Returns:</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co">                next_w: Numerical approximation of w at time t</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    next_w <span class="op">=</span> np.zeros(deg)</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    next_w[<span class="dv">0</span>] <span class="op">=</span> w[<span class="dv">1</span>]</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    next_w[<span class="dv">1</span>] <span class="op">=</span> D <span class="op">*</span> w[<span class="dv">1</span>] <span class="op">**</span> <span class="dv">2</span> <span class="op">/</span> m <span class="op">-</span> G <span class="op">*</span> M_earth <span class="op">/</span> w[<span class="dv">0</span>] <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> next_w</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-17" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>M, t <span class="op">=</span> full_Euler_high(<span class="fl">0.01</span>, g, np.array([<span class="dv">6771</span> <span class="op">*</span> <span class="dv">10</span><span class="op">**</span><span class="dv">3</span>, <span class="dv">0</span>]), <span class="dv">0</span>, <span class="dv">200</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> plt.figure(figsize<span class="op">=</span>(<span class="dv">18</span>, <span class="dv">6</span>))  <span class="co"># Create figure and determine size</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>ax1 <span class="op">=</span> plt.subplot(<span class="dv">121</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>ax1.set_title(<span class="st">"Trajectory of metal sphere dropped from the thermosphere"</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>ax1.set_xlabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs"> </span><span class="pp">[s]</span><span class="vs">"</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>ax1.set_ylabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">y</span><span class="dv">$</span><span class="vs"> </span><span class="pp">[km]</span><span class="vs">"</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Only plotting the first twenty seconds of the trajectory, and rescaling y into kilometres</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>plt.plot(t[:<span class="dv">2000</span>], M[<span class="dv">0</span>][:<span class="dv">2000</span>] <span class="op">/</span> <span class="dv">10</span><span class="op">**</span><span class="dv">3</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> plt.subplot(<span class="dv">122</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>ax2.set_title(<span class="st">"Speed of the metal sphere as a function of time traveled"</span>)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>ax2.set_xlabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs"> </span><span class="pp">[s]</span><span class="vs">"</span>)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>ax2.set_ylabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">v_{term}</span><span class="dv">$</span><span class="vs"> </span><span class="pp">[m/s]</span><span class="vs">"</span>)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Plotting the speed as a function of time in the interval [10 s, 20 s] to study how the speed changes</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="co"># after the main acceleration at the start of the free fall</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>ax2.plot(t[<span class="dv">1000</span>:<span class="dv">4000</span>], M[<span class="dv">1</span>][<span class="dv">1000</span>:<span class="dv">4000</span>])</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Eulers_method_-_updated_module_-_Done_1_files/figure-html/cell-8-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>We can deem the results produced by Euler’s method as valid due to our physical understanding of the problem. On the plot to the right we we can study the speed of the metal sphere as it falls towards the earth. The concept of terminal speed. i.e.&nbsp;when the drag force is equal to the gravitational force, is useful here. We observe that after the initial acceleration, the speed seems to flatten out at around 60 m/s. However, we know that the speed of the sphere should in fact increase even more, as the gravitational pull of the earth will pull stronger as the sphere is towards the center of the earth (remember, gravity scales as <span class="math inline">\(\frac{1}{r^2}\)</span>). Let’s see if we can observe this effect in our numerical solution.</p>
+<div id="cell-19" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> plt.figure(figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">4</span>))  <span class="co"># Create figure and determine size</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>plt.plot(t[<span class="dv">10000</span>:], M[<span class="dv">1</span>][<span class="dv">10000</span>:])</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Speed of the metal sphere as a function of time traveled"</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs"> </span><span class="pp">[s]</span><span class="vs">"</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">v_{term}</span><span class="dv">$</span><span class="vs"> </span><span class="pp">[m/s]</span><span class="vs">"</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Eulers_method_-_updated_module_-_Done_1_files/figure-html/cell-9-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>We clearly observe the effect of the increasing gravitational force! For more examples on how to use physical principles to determine the validity of numerical results (i.e.&nbsp;Energy conservation etc.) check out our notebook on <a href="https://nbviewer.jupyter.org/urls/www.numfys.net/media/notebooks/projectile_motion.ipynb">Projectile motion</a>.</p>
+</section>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>Euler’s method is a simple numerical procedure for solving ordinary differential equations, and it’s simplicity manifests itself both in the straightforward numerical implementation, but also in the power of the method to solve more complex problems. For more sophisticated problems that are more prone to numerical errors, more powerful methods such as the forth order Runge-Kutta method should be considered instead (This is done in the aforementioned notebook). However, for the simple examples we considered here, it was sufficient!</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

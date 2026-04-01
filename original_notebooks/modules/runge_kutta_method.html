@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Magnus H-S Dahle">
+<meta name="author" content="Henning G. Hugdal">
+<meta name="author" content="Håkon W. Ånes">
+<meta name="author" content="Peter Berg">
+<meta name="dcterms.date" content="2018-02-07">
+<meta name="keywords" content="Runge-Kutta method, Ordinary differential equations, Numerical methods, RK4">
+
+<title>The Runge-Kutta Method – NumFys</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-f418161beb48e0141c760e455f12af2c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-dd5f6cb1cd510e198035d37ca4517f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-dd5f6cb1cd510e198035d37ca4517f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dd5f6cb1cd510e198035d37ca4517f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!-- This is what works with MathJax 2.7 (which is ancient but all over the place) -->
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  TeX: { equationNumbers: {autoNumber: "AMS"} },
+  tex2jax: {inlineMath: [ ['$','$'], ["\\(","\\)"] ]}
+});
+</script>
+
+<!-- This is what works with Quarto and MathJax 3+ -->
+<script>
+  MathJax = {
+    tex: {
+      tags: 'ams'  // should be 'ams', 'none', or 'all'
+    }
+  };
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../static/logo.ico" alt="" class="navbar-logo light-content">
+    <img src="../../static/logo.ico" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">NumFys</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../modules/"> 
+<span class="menu-text">Modules</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../examples/index.html"> 
+<span class="menu-text">Examples</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../original_notebooks/modules/index.html"> 
+<span class="menu-text">Original Notebooks</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#revisiting-eulers-method" id="toc-revisiting-eulers-method" class="nav-link active" data-scroll-target="#revisiting-eulers-method">Revisiting Euler’s Method</a></li>
+  <li><a href="#improving-eulers-method" id="toc-improving-eulers-method" class="nav-link" data-scroll-target="#improving-eulers-method">Improving Euler’s Method</a></li>
+  <li><a href="#the-general-fourth-order-runge-kutta-method" id="toc-the-general-fourth-order-runge-kutta-method" class="nav-link" data-scroll-target="#the-general-fourth-order-runge-kutta-method">The General (Fourth Order) Runge-Kutta Method</a>
+  <ul class="collapse">
+  <li><a href="#higher-order-derivatives-and-sets-of-1st-order-odes" id="toc-higher-order-derivatives-and-sets-of-1st-order-odes" class="nav-link" data-scroll-target="#higher-order-derivatives-and-sets-of-1st-order-odes">Higher Order Derivatives and Sets of 1st order ODEs</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">The Runge-Kutta Method</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Authors</div>
+    <div class="quarto-title-meta-contents">
+             <p>Magnus H-S Dahle </p>
+             <p>Henning G. Hugdal </p>
+             <p>Håkon W. Ånes </p>
+             <p>Peter Berg </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">February 7, 2018</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+<div>
+  <div class="abstract">
+    <div class="block-title">Abstract</div>
+    <p>An introduction to the classical fourth-order Runge-Kutta (RK4) method for solving ordinary differential equations. The module revisits Euler’s method, derives RK4, implements it in Python, and compares its accuracy and computational cost against Euler’s method on a nonlinear ODE.</p>
+  </div>
+</div>
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>Runge-Kutta method, Ordinary differential equations, Numerical methods, RK4</p>
+  </div>
+</div>
+
+</header>
+
+
+<p>In other notebooks we’ve studied Euler’s method for solving ordinary differential equations (ODEs). This method is perhaps the most simple to understand and implement and thus is very popular as teaching material. However, for scientific purposes, Euler’s method is inaccurate compared to more complex methods using the same step size, and are also conditionally unstable as discussed the previous modules.</p>
+<p>Here, we’ll consider the Runge-Kutta Method, which is one of the most applied numerical methods for solving ODEs. It is deemed reasonably efficient considering computation time and its fourth order approximation offers decent accuracy, that is, good enough for most problems not demanding solutions of very high precision. Do note that we present the method in its simplest form: You may encounter its implementation somewhat different elsewhere. In general, newer (and smarter) implementations of the method can provide significantly boosts to its efficiency.</p>
+<section id="revisiting-eulers-method" class="level2">
+<h2 class="anchored" data-anchor-id="revisiting-eulers-method">Revisiting Euler’s Method</h2>
+<p>Consider the the same (non-linear) ODE as discussed in the previous modules,</p>
+<p><span class="math display">\[
+\dot{x}(t) = \cos(x(t)) + \sin(t), \qquad \dot{x}\equiv\frac{\textrm{d}x(t)}{\textrm{d}t}
+\]</span></p>
+<p>with initial condition <span class="math inline">\(x(t_0) = 0, t_0 = 0\)</span>. The (Explicit) Euler method solves this problem by discretizing the variables such that</p>
+<p><span class="math display">\[\begin{align*}
+t     &amp; \rightarrow t_n     \qquad\equiv t_0 + n\cdot\Delta t,\\[1.0em]
+x(t)  &amp; \rightarrow x(t_n)  \quad\equiv x_n                 ,\\[1.0em]
+n     &amp; = 0,1,\ldots,N;                 
+\end{align*}\]</span></p>
+<p>Then, the function value <span class="math inline">\(x_{n+1}\)</span> may be approximated by the preceding value plus the change (derivative) in that point multiplied with the distance in time <span class="math inline">\(\Delta t\)</span> between <span class="math inline">\(x_n\)</span> and <span class="math inline">\(x_{n+1}\)</span>. That is,</p>
+<p><span class="math display">\[
+x_{n+1} = x_n + (\Delta t) \cdot \dot{x}_n, \qquad \Delta t = \frac{t_N - t_0}{N} \equiv h
+\]</span></p>
+<p>For this particular problem, we are given <span class="math inline">\(\dot{x}_n(t_n)\)</span>, such that this can be inserted directly into the Euler formula giving,</p>
+<p><span class="math display">\[
+x_{n+1} = x_n + h [\cdot \cos(x_n) + \sin(t_n)]
+\]</span></p>
+<p>Which is about everything needed to solve the current problem. For a more thorough and detailed explaination of the Euler method, take a look at the modules 4.1 (explicit) and 4.3 (implicit)</p>
+<div id="cell-6" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib inline</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np  <span class="co"># Numerical Python</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt  <span class="co"># Graph and Plot handling</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time  <span class="co"># Time Measure</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-7" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A quick implementation of Euler's Method for solving</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># the above Initial Value Problem</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Try adjusting 'N' to see how the numerical solution converges</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>tN <span class="op">=</span> <span class="fl">10.0</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">15</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.linspace(t0, tN, N)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>x_Eu <span class="op">=</span> np.zeros(N)  <span class="co">## Euler</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> (tN <span class="op">-</span> t0) <span class="op">/</span> N</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Initial condition:</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>x_Eu[<span class="dv">0</span>] <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, N <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    x_Eu[n <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> x_Eu[n] <span class="op">+</span> h <span class="op">*</span> (np.cos(x_Eu[n]) <span class="op">+</span> np.sin(t[n]))</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">6</span>))</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>plt.plot(t, x_Eu, <span class="st">"-ro"</span>, linewidth<span class="op">=</span><span class="fl">3.0</span>, label<span class="op">=</span><span class="vs">r"Euler"</span>)</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="vs">r"Dimensionless position, </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="vs">r"Dimensionless time, </span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>plt.legend(loc<span class="op">=</span><span class="dv">4</span>)  <span class="co"># 'loc' sets the location of the legend-text in the plot</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>plt.grid()</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="runge_kutta_method_files/figure-html/cell-3-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>A quick error analysis shows that the local truncation error emitted in <i>each and every step</i> of Euler’s method is proportional to the step size squared <span class="math inline">\(h^2 = (\Delta t)^2\)</span>, by Taylor expanding the function about <span class="math inline">\(t+h\)</span></p>
+<p><span class="math display">\[\begin{align*}
+\text{Exact:} &amp; \qquad x(t + h) =  x(t) + h\dot{x} + \frac{h^2}{2}\ddot{x} + \frac{h^3}{6}\dddot{x} + \ldots  \\[1.2em]
+\text{Euler:} &amp; \qquad x(t + h) \approx  x(t) + h\dot{x}\\[1.2em]
+\text{Error:} &amp; \qquad e = \frac{h^2}{2}\ddot{x} + \frac{h^3}{6}\dddot{x} + \ldots
+\end{align*}\]</span></p>
+<p>Now, if we iterate the system a total of <span class="math inline">\(N=\frac{t_N - t_0}{h}\propto h^{-1}\)</span> times, then the total, global error is <span class="math inline">\(E = N\cdot e \propto h\)</span>. That is, the Euler is a first order method, as concluded in the previous modules which also gives a more in-depth error analysis of the Euler method. <strong>The question now is: Can we obtain a better approximated solution of same step size?</strong></p>
+</section>
+<section id="improving-eulers-method" class="level2">
+<h2 class="anchored" data-anchor-id="improving-eulers-method">Improving Euler’s Method</h2>
+<p>The underlying concept of the Runge-Kutta method we wish to show, is built on the same basic concepts as from Euler’s method. Consider now that we apply Euler’s method again, however this time we will not use the derivative at <span class="math inline">\(x_{n+1}\)</span>, but rather at the middle point <span class="math inline">\(x_{m}=\frac{x_{n+1}+x_n}{2}\)</span>, refered to as a <i><u>test-point</u></i>. One can then compute a more accurate <span class="math inline">\(x_{n+1}\)</span> using the information of the derivative at this midpoint (<span class="math inline">\(\dot{x}_m\)</span>) of the interval <span class="math inline">\(h\)</span> between <span class="math inline">\(x_n\)</span> and <span class="math inline">\(x_{n+1}\)</span>. That is,</p>
+<p><span class="math display">\[\begin{align*}
+x_{n+1} &amp;= x_n + h\cdot \dot{x}_m \\[1.2em]
+        &amp;= x_n + h\cdot [\cos(x_m) + \sin(t_m)] \\[0.8em]
+        &amp;= x_n + h\cdot \left[\cos\left(x_n + \frac{h \dot{x}_n}{2}\right) + \sin\left(t_n+\frac{h}{2} \right)\right] \\[1.0em]
+        &amp;= x_n + h\cdot \left[\cos\left(x_n + \frac{h}{2}[\cos(x_n)+\sin(t_n)]\right) + \sin\left(t_n+\frac{h}{2} \right)\right]
+\end{align*}\]</span></p>
+<p>Now, let us plot it against the original Euler-approach and study the difference.</p>
+<div id="cell-12" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>x_imp <span class="op">=</span> np.zeros(N)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, N <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    x_imp[n <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> x_imp[n] <span class="op">+</span> h <span class="op">*</span> (</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        np.cos(x_imp[n] <span class="op">+</span> (h <span class="op">/</span> <span class="fl">2.0</span>) <span class="op">*</span> (np.cos(x_imp[n]) <span class="op">+</span> np.sin(t[n])))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">+</span> np.sin(t[n] <span class="op">+</span> h <span class="op">/</span> <span class="fl">2.0</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">6</span>))</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>plt.plot(t, x_Eu, <span class="st">"-ro"</span>, linewidth<span class="op">=</span><span class="fl">3.0</span>, label<span class="op">=</span><span class="vs">r"Euler"</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>plt.plot(t, x_imp, <span class="st">"--go"</span>, linewidth<span class="op">=</span><span class="fl">3.0</span>, label<span class="op">=</span><span class="vs">r"Improved Euler"</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="vs">r"Dimensionless position, </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="vs">r"Dimensionless time, </span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="vs">r"Stepsize, </span><span class="dv">$</span><span class="vs">N</span><span class="dv">$</span><span class="vs"> = %i"</span> <span class="op">%</span> N)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>plt.legend(loc<span class="op">=</span><span class="dv">4</span>)  <span class="co"># 'loc' sets the location of the legend-text in the plot</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>plt.grid()</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="runge_kutta_method_files/figure-html/cell-4-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The new approximation is significantly different from the solution provided by the original Euler-approach (using <span class="math inline">\(N=15\)</span>). What we have implemented here, is often referred to as <i>The Improved Euler Method</i> or <i>The Midpoint Method</i> for ODEs. However, a dear child has many names, and we will refer to it as <strong>The Second Order Runge-Kutta Method</strong>. If we assume our improved method to be more accurate, one sees that the original approach over-shoots, which is a known issue for the Euler method.</p>
+<p>Let us in a short manner compare the errors of the two approaches, by first estimating the error of our improved scheme in a similar fashion as above, by Taylor expanding about <span class="math inline">\((t+h/2)\)</span>. The improved scheme applies the approximation</p>
+<p><span class="math display">\[
+x(t+h) \approx x(t) + h\dot{x}(t+h/2)
+\]</span></p>
+<p>where we expand <span class="math inline">\(\dot{x}(t+h/2)\)</span> resulting in</p>
+<p><span class="math display">\[
+\dot{x}(t+h/2) = \dot{x}(t) + (h/2)\ddot{x} + \frac{(h/2)^2}{2}\dddot{x} + \mathcal{O}(h^3)
+\]</span></p>
+<p>In a similar fashion as for the Euler method, we compare our improved scheme with the exact Taylor expansion,</p>
+<p><span class="math display">\[\begin{align*}
+\text{Exact:} &amp; \qquad x(t + h) =  x(t) + h\dot{x} + \frac{h^2}{2}\ddot{x} + \frac{h^3}{6}\dddot{x} + \ldots  \\[1.2em]
+\text{Impr. E.:} &amp; \qquad x(t + h) \approx  x(t) + h[\dot{x}(t) + (h/2)\ddot{x}]\\[1.2em]
+\text{Error:} &amp; \qquad e = \frac{h^3}{6}\dddot{x} + \mathcal{O}(h^4)
+\end{align*}\]</span></p>
+<p>This implies a global error <span class="math inline">\(E=N\cdot e \propto h^2\)</span>, which effectivley gives a method of second order accuracy in <span class="math inline">\(h\)</span>, not so surprising considering the name of the method. Let us ask ourselfs again: <strong>can we do it even better?</strong></p>
+</section>
+<section id="the-general-fourth-order-runge-kutta-method" class="level2">
+<h2 class="anchored" data-anchor-id="the-general-fourth-order-runge-kutta-method">The General (Fourth Order) Runge-Kutta Method</h2>
+<p>What Euler did was estimating <span class="math inline">\(x_{n+1}\)</span> by using <span class="math inline">\(x_n\)</span> and <span class="math inline">\(\dot{x}_n\)</span>. What we just did, was estimating <span class="math inline">\(x_{n+1}\)</span> by using <span class="math inline">\(x_n\)</span> and the derivative of the point in-between, namely the mid-test-point, <span class="math inline">\(x_m\)</span>. Now, here’s an interesting idea: <i><strong>Would it be possible to use a similar test-point, to calculate the derivative to the actual test-point?</strong></i> Take some time to think about what this question implies before you read on.</p>
+<p>The perhaps not so ground breaking answer to the above question is <strong>yes</strong>. In fact, we can do even better: We can make a test-point, for the test-point’s test point, and so on! As it happens to be, <strong>The Fourth Order Runge-Kutta Method</strong> uses three such test-points and is the most widely used Runge-Kutta Method. You might ask why we don’t use five, ten or even more test-points, and the answer is quite simple: It is not computationally free to calculate all these test-points, and the gain in accuracy rapidly decreases beyond the fourth order of the method. That is, if high precision is of such importance that you would require a tenth-order Runge-Kutta, then you’re better off reducing the step size <span class="math inline">\(h\)</span>, than increasing the order of the method.</p>
+<p>Also, there exists other more sophisticated methods which can be both faster and more accurate for equivalent choices of <span class="math inline">\(h\)</span>, but obviously, may be a lot more complicated to implement. See for instance <i>Richardson Extrapolation</i>, <i>the Bulirsch-Stoer method</i>, <i>Multistep methods, Multivalue methods</i> and <i>Predictor-Corrector methods</i>.</p>
+<p>Nevertheless, we now show a general expression for the arbitrarily-ordered Runge-Kutta Method, before we apply the fourth order method on the problem given above. Again, consider an ODE written on the form</p>
+<p><span class="math display">\[
+\dot{x}(t) = g(x(t),t)
+\]</span></p>
+<p>Then, for the <strong>general</strong> <span class="math inline">\(q\)</span>-ordered Runge-Kutta method, one has</p>
+<p><span class="math display">\[\begin{align*}
+k_1 &amp;= h\cdot g(x_n, t_n) \\[1.0em]
+k_2 &amp;= h\cdot g(x_n + a_{2,1}k_1                                   , t+c_2 h ) \\[1.0em]
+k_3 &amp;= h\cdot g(x_n + a_{3,1}k_1 + a_{3,2}k_2                      , t+c_3 h ) \\[1.0em]
+k_4 &amp;= h\cdot g(x_n + a_{4,1}k_1 + a_{4,2}k_2 + a_{4,3}k_3         , t+c_4 h ) \\[1.0em]
+    &amp;\qquad \vdots   \\[1.0em]
+k_q &amp;= h\cdot g(x_n + [a_{q,1} k_1 + a_{q,2}k_2+\ldots+a_{q,q-1}k_{q-1}], t_n + c_q h )
+\end{align*}\]</span></p>
+<p>Such that,</p>
+<p><span class="math display">\[\begin{equation*}
+x_{n+1} = x_n + \sum_{i=1}^{q} b_i k_i
+\end{equation*}\]</span></p>
+<p>The scheme as introduced now in its general form, has some undefined coefficients: <span class="math inline">\(a_{i,j}\)</span>, <span class="math inline">\(b_{i}\)</span> and <span class="math inline">\(c_{i}\)</span>. The elements <span class="math inline">\(a_{i,j}\)</span> are denoted as the Runge-Kutta Matrix, while <span class="math inline">\(b_i\)</span> are weights and <span class="math inline">\(c_i\)</span> are nodes. Deriving these (and coefficients for other similar methods) can be a tedious task of complicated algebra. Hence, such coefficients are usually obtained from tables in litterature. The Runge-Kutta methods’ coefficients can be found using the (John C.) Butcher tableau,</p>
+<span class="math display">\[\begin{array}{ c|c c c }
+  0   &amp;         &amp;&amp;              &amp;&amp;&amp; \\
+  c_2 &amp; a_{2,1} &amp;&amp;              &amp;&amp;&amp; \\
+  c_3 &amp; a_{3,1} &amp;&amp; a_{3,2} &amp;&amp;&amp; \\
+  \vdots &amp;      &amp;\ddots&amp;         &amp;&amp;&amp; \\
+  c_q &amp; a_{q,1} &amp;&amp; a_{q,2} &amp; \ldots &amp; a_{q,q-1}&amp;&amp; \\
+  \hline
+      &amp; b_1     &amp;&amp; b_2     &amp; \ldots &amp; b_{q-1}  &amp;&amp; b_q
+\end{array}\]</span>
+<p>The coefficients are then determined by demanding the method to be <i>consistent</i>. Consistancy of a numerical (finite difference) approximation referes to the fact that the approximated problem (equation) approaches the exact problem in the limit of the step size going towards zero. For the Runge-Kutta method, this happens to be the case when</p>
+<p><span class="math display">\[\begin{equation*}
+\sum_{j=1}^{l-1} a_{i,j} = c_i, \text{  for  } l\in 2,3,\ldots,q;
+\end{equation*}\]</span></p>
+<p>There may exist multiple choices for the coefficients for an aribrary order <span class="math inline">\(q\)</span>, but we will not go any further into the details of their derivation. Instead, we give the perhaps most widely applied choice for the fourth order method <span class="math inline">\((q=4)\)</span>, for which the Butcher tableau is</p>
+<span class="math display">\[\begin{array}{ c|c c c }
+  0   &amp;     &amp;     &amp;     &amp;    \\
+  1/2 &amp; 1/2 &amp;     &amp;     &amp;    \\
+  1/2 &amp; 0   &amp; 1/2 &amp;     &amp;    \\
+  1   &amp; 0   &amp; 0   &amp; 1   &amp;    \\
+  \hline
+      &amp; 1/6 &amp; 1/3 &amp; 1/3 &amp; 1/6 \\
+\end{array}\]</span>
+<p>The above tableau enables the calculations of <span class="math inline">\(k_1\)</span>, <span class="math inline">\(k_2\)</span>, <span class="math inline">\(k_3\)</span> and <span class="math inline">\(k_4\)</span> such that we may now apply the fourth order Runge-Kutta method to problem at hand.</p>
+<div id="cell-24" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>x_4RK <span class="op">=</span> np.zeros(N)  <span class="co">## Runge-Kutta</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> g(x_, t_):</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.cos(x_) <span class="op">+</span> np.sin(t_)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, N <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    k1 <span class="op">=</span> h <span class="op">*</span> g(x_4RK[n], t[n])</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    k2 <span class="op">=</span> h <span class="op">*</span> g(x_4RK[n] <span class="op">+</span> k1 <span class="op">/</span> <span class="dv">2</span>, t[n] <span class="op">+</span> (h <span class="op">/</span> <span class="dv">2</span>))</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    k3 <span class="op">=</span> h <span class="op">*</span> g(x_4RK[n] <span class="op">+</span> k2 <span class="op">/</span> <span class="dv">2</span>, t[n] <span class="op">+</span> (h <span class="op">/</span> <span class="dv">2</span>))</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    k4 <span class="op">=</span> h <span class="op">*</span> g(x_4RK[n] <span class="op">+</span> k3, t[n] <span class="op">+</span> h)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    x_4RK[n <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> x_4RK[n] <span class="op">+</span> k1 <span class="op">/</span> <span class="dv">6</span> <span class="op">+</span> k2 <span class="op">/</span> <span class="dv">3</span> <span class="op">+</span> k3 <span class="op">/</span> <span class="dv">3</span> <span class="op">+</span> k4 <span class="op">/</span> <span class="dv">6</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">6</span>))</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>plt.plot(t, x_Eu, <span class="st">"-ro"</span>, linewidth<span class="op">=</span><span class="fl">3.0</span>, label<span class="op">=</span><span class="vs">r"Euler"</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>plt.plot(t, x_imp, <span class="st">"--go"</span>, linewidth<span class="op">=</span><span class="fl">3.0</span>, label<span class="op">=</span><span class="vs">r"2nd order Runge-Kutta"</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>plt.plot(t, x_4RK, <span class="st">":bo"</span>, linewidth<span class="op">=</span><span class="fl">3.0</span>, label<span class="op">=</span><span class="vs">r"4th order Runge-Kutta"</span>)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="vs">r"Dimensionless position, </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="vs">r"Dimensionless time, </span><span class="dv">$</span><span class="vs">t</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="vs">r"Stepsize, </span><span class="dv">$</span><span class="vs">N</span><span class="dv">$</span><span class="vs"> = %i"</span> <span class="op">%</span> N)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>plt.legend(loc<span class="op">=</span><span class="dv">4</span>)</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="runge_kutta_method_files/figure-html/cell-5-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>One sees that there is a marginal difference between the fourth and second order implementations of Runge-Kutta, while Euler’s method has a significant error. We recommend that you adjust the total number of points <span class="math inline">\(N\)</span>, to see how the different methods approaches each other (and the exact solution) as <span class="math inline">\(h \overset{N \to \infty}{\longrightarrow} 0\)</span>.</p>
+<section id="higher-order-derivatives-and-sets-of-1st-order-odes" class="level3">
+<h3 class="anchored" data-anchor-id="higher-order-derivatives-and-sets-of-1st-order-odes">Higher Order Derivatives and Sets of 1st order ODEs</h3>
+<p>So far, we’ve restricted ourselfs to consider ODEs containing first (and zeroth) ordered derivatives only, however, this is in fact all one has to master. Be careful not to confuse the (derivative) order of the equation, and the (accuracy) order of the numerical method. A <span class="math inline">\(q\)</span>-ordered ODE can always be reduced to a set of two <span class="math inline">\((q-1)\)</span>-ordered ODEs. Consider the general, linear, second order ODE with constant coefficients and some arbitrary initial conditions</p>
+<p><span class="math display">\[
+a\ddot{x} + b\dot{x} + cx = g(t), \qquad x = x(t)
+\]</span></p>
+<p>Introduce then a new variable, <span class="math inline">\(\nu(t) \equiv \dot{x}(t)\)</span> such that the above problem can be expressed by</p>
+<p><span class="math display">\[\begin{align*}
+\dot{x}   &amp;= \nu                            &amp;\equiv F(x,\nu,t)\\[1.0em]
+\dot{\nu} &amp;= \frac{1}{a} ( g(t) - b\nu - cx ) &amp;\equiv G(x,\nu,t)
+\end{align*}\]</span></p>
+<p>Where we have introduced <span class="math inline">\(F,G\)</span> only for generality. The method would in fact also be applicable for the more general case where <span class="math inline">\(a,b,c\)</span> are functions of <span class="math inline">\(x,\nu,t\)</span>.</p>
+<p>Nevertheless, this set of two dependent, first order ODEs can be solved using a Runge-Kutta method! As a matter of fact, we can solve any set of <span class="math inline">\(M\)</span> <u>first</u> order ODEs, however, keep in mind that in this particular example the test-points for <span class="math inline">\(x\)</span> will depend on those for <span class="math inline">\(\nu\)</span> and vice versa such that the two equations will have to be solved simultaneously. That also goes for an arbitrary sized set of ODEs.</p>
+<p>For the fourth order Runge-Kutta method, one gets for time-step <span class="math inline">\(n\)</span></p>
+<p><span class="math display">\[\begin{align*}
+k_{x1} &amp;= h \cdot F\left(x_n                   ,\nu_n                     ,t_n             \right), &amp; k_{\nu1} &amp;= h \cdot G\left(x_n                   ,\nu_n                     ,t_n             \right) \\[1.0em]
+k_{x2} &amp;= h \cdot F\left(x_n + \frac{k_{x1}}{2},\nu_n + \frac{k_{\nu1}}{2},t_n+\frac{h}{2} \right), &amp; k_{\nu2} &amp;= h \cdot G\left(x_n + \frac{k_{x1}}{2},\nu_n + \frac{k_{\nu1}}{2},t_n+\frac{h}{2} \right) \\[1.0em]
+k_{x3} &amp;= h \cdot F\left(x_n + \frac{k_{x2}}{2},\nu_n + \frac{k_{\nu2}}{2},t_n+\frac{h}{2} \right), &amp; k_{\nu3} &amp;= h \cdot G\left(x_n + \frac{k_{x2}}{2},\nu_n + \frac{k_{\nu2}}{2},t_n+\frac{h}{2} \right) \\[1.0em]
+k_{x4} &amp;= h \cdot F\left(x_n +       k_{x3}    ,\nu_n +       k_{\nu3}    ,t_n+h           \right), &amp; k_{\nu3} &amp;= h \cdot G\left(x_n +       k_{x3}    ,\nu_n +       k_{\nu3}    ,t_n+h           \right)
+\end{align*}\]</span></p>
+<p>Such that,</p>
+<p><span class="math display">\[\begin{align*}
+    x_{n+1}   &amp;=   x_n + k_{x1}/6    + k_{x2}/3    + k_{x3}/3    + k_{x4}/6    \\[1.0em]
+    \nu_{n+1} &amp;= \nu_n + k_{\nu 1}/6 + k_{\nu 2}/3 + k_{\nu 3}/3 + k_{\nu 4}/6
+\end{align*}\]</span></p>
+<p>For <span class="math inline">\(n=1,\ldots,N-1;\)</span> while <span class="math inline">\(x_0\)</span>, <span class="math inline">\(\nu_0\)</span> should be known as initial conditions. Do note that the step size <span class="math inline">\(h\)</span> can be withdrawn from inside of <span class="math inline">\(k\)</span>, and left to the calculation of <span class="math inline">\(x_{n+1}\)</span> instead, which will somewhat reduce the total number of calculations/operations in each loop. You should also notice that <span class="math inline">\(k_{xi}\)</span> depends on <span class="math inline">\(k_{\nu (i-1)}\)</span> and <span class="math inline">\(k_{\nu i}\)</span> depends on <span class="math inline">\(k_{x(i-1)}\)</span>. Thus, the <span class="math inline">\(k\)</span>-values need to be calculated in an orderly fashion!</p>
+<p>We conclude that for a system of <span class="math inline">\(M\)</span> first order equations, the total number of <span class="math inline">\(k\)</span>-values for a <span class="math inline">\(q\)</span>-ordered Runge-Kutta method will be <span class="math inline">\(M \cdot q\)</span>. That is, large sets of differential equations with derivatives of higher orders will result in an even larger set of first order ODEs yielding a huge amount of <span class="math inline">\(k\)</span>-variables. If this is the case, you might want to reconsider if the Runge-Kutta method really is the best approach for your problem.</p>
+<p>However, the Runge-Kutta method is rather easy and straight forward to implement, and provide what we will call a quite decent precision while is still reasonably fast and efficient. It is, by all means, a powerful tool for any numerical scientist!</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

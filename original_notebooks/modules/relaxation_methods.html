@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jonas Tjemsland">
+<meta name="author" content="Eilif Sommer Øyre">
+<meta name="author" content="Jon Andreas Støvneng">
+<meta name="dcterms.date" content="2018-02-07">
+<meta name="keywords" content="Relaxation methods, Jacobi method, Gauss-Seidel method, Successive over-relaxation, Poisson equation">
+
+<title>Relaxation Methods – NumFys</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-f418161beb48e0141c760e455f12af2c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-dd5f6cb1cd510e198035d37ca4517f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-dd5f6cb1cd510e198035d37ca4517f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dd5f6cb1cd510e198035d37ca4517f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!-- This is what works with MathJax 2.7 (which is ancient but all over the place) -->
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  TeX: { equationNumbers: {autoNumber: "AMS"} },
+  tex2jax: {inlineMath: [ ['$','$'], ["\\(","\\)"] ]}
+});
+</script>
+
+<!-- This is what works with Quarto and MathJax 3+ -->
+<script>
+  MathJax = {
+    tex: {
+      tags: 'ams'  // should be 'ams', 'none', or 'all'
+    }
+  };
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../static/logo.ico" alt="" class="navbar-logo light-content">
+    <img src="../../static/logo.ico" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">NumFys</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../modules/"> 
+<span class="menu-text">Modules</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../examples/index.html"> 
+<span class="menu-text">Examples</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../original_notebooks/modules/index.html"> 
+<span class="menu-text">Original Notebooks</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-poisson-equation-in-physics" id="toc-the-poisson-equation-in-physics" class="nav-link active" data-scroll-target="#the-poisson-equation-in-physics">The Poisson Equation in Physics</a></li>
+  <li><a href="#jacobi-method" id="toc-jacobi-method" class="nav-link" data-scroll-target="#jacobi-method">Jacobi Method</a></li>
+  <li><a href="#the-gauss-seidel-method" id="toc-the-gauss-seidel-method" class="nav-link" data-scroll-target="#the-gauss-seidel-method">The Gauss-Seidel Method</a></li>
+  <li><a href="#successive-overrelaxation-sor" id="toc-successive-overrelaxation-sor" class="nav-link" data-scroll-target="#successive-overrelaxation-sor">Successive Overrelaxation (SOR)</a></li>
+  <li><a href="#chebychev-acceleration" id="toc-chebychev-acceleration" class="nav-link" data-scroll-target="#chebychev-acceleration">Chebychev Acceleration</a></li>
+  <li><a href="#resources-and-further-readings" id="toc-resources-and-further-readings" class="nav-link" data-scroll-target="#resources-and-further-readings">Resources and Further Readings</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Relaxation Methods</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Authors</div>
+    <div class="quarto-title-meta-contents">
+             <p>Jonas Tjemsland </p>
+             <p>Eilif Sommer Øyre </p>
+             <p>Jon Andreas Støvneng </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">February 7, 2018</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+<div>
+  <div class="abstract">
+    <div class="block-title">Abstract</div>
+    <p>An introduction to relaxation (iterative) methods for solving elliptic partial differential equations. The Jacobi method, Gauss-Seidel method, and successive over-relaxation (SOR) are derived and implemented for the two-dimensional Poisson equation, with convergence rates compared on a concrete electrostatics example.</p>
+  </div>
+</div>
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>Relaxation methods, Jacobi method, Gauss-Seidel method, Successive over-relaxation, Poisson equation</p>
+  </div>
+</div>
+
+</header>
+
+
+<p>Relaxation methods involves solving the system of equations that arises from a finite difference approximation iteratively until a solution is found <a href="#rsc1">[1]</a>. We will introduce the <em>Jacobi method</em>, the <em>Gauss-Seidel method</em> and <em>succesive overrelaxation</em> (SOR). The methods can be used to solve an elliptic equation</p>
+<p><span class="math display">\[\mathcal L \psi = \rho,\]</span></p>
+<p>where <span class="math inline">\(\mathcal L\)</span> is an elliptical operator and <span class="math inline">\(\rho\)</span> is a source term.</p>
+<p>The methods are simple to understand through a concrete example. We will be solving the two-dimensional Poisson equation,</p>
+<p><span class="math display">\[\begin{equation}
+\nabla^2 \psi(x, t) = \frac{\partial^2 \psi(x, y)}{\partial x^2} + \frac{\partial^2 \psi(x, y)}{\partial y^2} = \rho(x, y),
+\label{eq:poisson}
+\end{equation}\]</span></p>
+<p>for a square domain <span class="math inline">\(\Omega = (0,L)\times (0, L)\)</span>, <span class="math inline">\(L\in \mathbb R_+\)</span>. Without loss of generality we let <span class="math inline">\(L=1\)</span>.</p>
+<section id="the-poisson-equation-in-physics" class="level2">
+<h2 class="anchored" data-anchor-id="the-poisson-equation-in-physics">The Poisson Equation in Physics</h2>
+<p>The Poisson and Laplace <span class="math inline">\((\rho = 0)\)</span> equations are widely used in physics. In electrostatics, the electric potential is described by <span class="math inline">\(\nabla^2 V\left(\mathbf r\right) = -\rho \left(\mathbf r\right)/\epsilon_0,\)</span> where <span class="math inline">\(V\)</span> is the electric potential and <span class="math inline">\(\epsilon\)</span> is the electric permittivity (this is the differential form of Gauss’ law for the electric potential. See e.g.&nbsp;<a href="#rsc2">[2]</a>). The steady state of the diffusion equation becomes <span class="math inline">\(u_t = \nabla^2 u - \rho = 0\)</span>. For a steady incompressible flow in two dimensions, the stream function satisfies <span class="math inline">\(\nabla^2 \psi = -\zeta\)</span>, where <span class="math inline">\(\zeta=\nabla\times \mathbf V\)</span> is the vorticity and the velocity field is given by <span class="math inline">\(\mathbf V = (u, v) = (\psi_y, -\psi_x)\)</span> (See e.g.&nbsp;<a href="#rsc3">[3]</a>).</p>
+<p>The solution is unique when the boundary conditions for the entire system is well defined. This is discussed in more detail in the <a href="#appendix">appendix</a> below.</p>
+</section>
+<section id="jacobi-method" class="level2">
+<h2 class="anchored" data-anchor-id="jacobi-method">Jacobi Method</h2>
+<p>Consider the equation</p>
+<p><span class="math display">\[\begin{equation}
+\frac{\partial \psi(x, y, t)}{\partial t}=\frac{\partial^2 \psi(x, y, t)}{\partial x^2} + \frac{\partial^2 \psi(x, y, t)}{\partial y^2} - \rho(x, y),
+\label{eq:diffusion}
+\end{equation}\]</span></p>
+<p>whose steady state is the Poisson equation <span class="math inline">\(\eqref{eq:poisson}\)</span>. Let <span class="math inline">\(x\)</span>, <span class="math inline">\(y\)</span> be discretized to some grid,</p>
+<p><span class="math display">\[x_i = x_0 + i\Delta x, \: (\:i=0, 1, ...,N)\]</span></p>
+<p><span class="math display">\[y_i = y_0 + j\Delta y, \: (\:j=0, 1, ..., N)\]</span> and let, <span class="math display">\[t_n = n\,\delta t, \: (\:n = 0, 1, ..., n).\]</span></p>
+<p>Since we are considering the square domain <span class="math inline">\(\Omega\)</span>, we have <span class="math inline">\(x_0 = y_0 = 0\)</span> and <span class="math inline">\(x_n = y_m = 1\)</span>. To simplify the notation we introduce <span class="math inline">\(u(x_i, y_j, t_n)\equiv u_{i, j}^n\)</span> and <span class="math inline">\(\rho(x_i, y_j) \equiv \rho_{i, j}\)</span>.</p>
+<p>If we use central differencing in space and and foreward differencing in time (FTCS) on equation <span class="math inline">\(\eqref{eq:diffusion}\)</span>, we get</p>
+<p><span class="math display">\[\frac{\psi^{n+1}_{i, j} - \psi^n_{i, j}}{\Delta t} = \frac{\psi^n_{i+1, j}-2\psi^n_{i, j}+\psi^n_{i-1, j}}{(\Delta x)^2} + \frac{\psi^n_{i, j+1}-2\psi^n_{i, j}+\psi^n_{i, j-1}}{(\Delta y)^2} - \rho_{i, j}.\]</span></p>
+<p>For convinience we let <span class="math inline">\(\Delta \equiv \Delta x=\Delta y\)</span>. We then obtain</p>
+<p><span class="math display">\[\begin{equation}
+\psi^{n+1}_{i, j} = \psi^n_{i, j} + \frac{\Delta t}{\Delta^2} \left(\psi_{i+1, j}^n + \psi_{i-1, j}^n + \psi_{i, j+1}^n + \psi_{i, j-1}^n - 4\psi_{i, j}^n\right) - \Delta t \,\rho_{i, j}.
+\label{eq:poisson_differenced}
+\end{equation}\]</span></p>
+<p>It can be shown that the FTCS differencing for the Poisson equation in two dimensions is stable only if <span class="math inline">\(\Delta t/\Delta^2 \leq 1/4\)</span> (see <a href="#appendix">Appendix</a>). If we set <span class="math inline">\(\Delta t/\Delta^2 = 1/4\)</span> we get</p>
+<p><span class="math display">\[\begin{equation}
+\psi^{n+1}_{i, j} = \frac{1}{4} \left(\psi_{i+1, j}^n + \psi_{i-1, j}^n + \psi_{i, j+1}^n + \psi_{i, j-1}^n\right) - \frac{\Delta ^2}{4} \,\rho_{i, j}.
+\label{eq:jacobi_method}
+\end{equation}\]</span></p>
+<blockquote class="blockquote">
+<p>The algorithm thus consists of choosing the value at <span class="math inline">\((x_i,y_j)\)</span> as the average of the neighboring points plus some source term <span class="math inline">\(\rho\)</span>.</p>
+</blockquote>
+<p>We can use any initial guess. The iteration is repeated until a convergence criterion is met. We will be using the total relative change between two iterations as a stopping condition. The final solution is the steady state solution of equation <span class="math inline">\(\eqref{eq:diffusion}\)</span>, which is the Poisson equation <span class="math inline">\(\eqref{eq:poisson}\)</span>.</p>
+<section id="example" class="level4">
+<h4 class="anchored" data-anchor-id="example">Example</h4>
+<p>Consider a square domain without any sources. The Poisson equation reduces to the Laplace equation <span class="math inline">\((\rho = 0)\)</span> inside the domain. The boundary conditions are indicated in figure 1 below. We choose <span class="math inline">\(L=1\)</span>, <span class="math inline">\(a=0\)</span> and <span class="math inline">\(b = 1\)</span> (with the necessary dimensions) without loss of generality.</p>
+<p><img src="https://www.numfys.net/media/notebooks/images/relaxation_square_example.png" class="img-fluid" alt="Example - Square setup"> <strong>Figure 1:</strong> <em>Setup used in the example. The value of <span class="math inline">\(\psi\)</span> along the solid lines are <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> as indicated. <span class="math inline">\(\psi\)</span> vary evenly between <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> along the dotted lines.</em></p>
+<p>This setup can for example model a conductor (the upper left part, <span class="math inline">\(a\)</span>) and a conductor with a uniformly distributed charge (the lower right part, <span class="math inline">\(b\)</span>). The electric field is in turn given by <span class="math inline">\(\mathbf E = \nabla \psi\)</span>. The setup can also model the flow of an incompressible and irrotational fluid through a square cavity with uniformal inflow and outflow. The inflow and outflow being the dottet lines, respectivaly the right and bottom. The velocity field is given by <span class="math inline">\(\mathbf V = (\partial_y \psi, - \partial_x \psi)\)</span>. We refer you to our seperate notebooks on stream functions and electromagnetism for more information.</p>
+<p>To solve the Laplace equation for this setup we use the Jacobi method. We define the following functions.</p>
+<div id="cell-4" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> bc(n<span class="op">=</span><span class="dv">32</span>):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Represents the boundry conditions of psi as in the setupin figure 1</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">        in a 2D matrix.</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">        n :     int. Number of discretisations in the x- and y-</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">                direction</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns:</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">    int array, size (n, n). The boundry conditions.</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    psi <span class="op">=</span> np.zeros((n, n))</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    width <span class="op">=</span> <span class="bu">int</span>(n <span class="op">/</span> <span class="dv">3</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Boundary conditions</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    psi[<span class="dv">0</span>, <span class="dv">2</span> <span class="op">*</span> width :] <span class="op">=</span> <span class="dv">1</span>  <span class="co"># Lower left part of b</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    psi[:width, <span class="op">-</span><span class="dv">1</span>] <span class="op">=</span> <span class="dv">1</span>  <span class="co"># upper right part of b</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    psi[<span class="dv">0</span>, width : <span class="dv">2</span> <span class="op">*</span> width] <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, width)  <span class="co"># Inflow</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    psi[width : <span class="dv">2</span> <span class="op">*</span> width, <span class="op">-</span><span class="dv">1</span>] <span class="op">=</span> np.linspace(<span class="dv">1</span>, <span class="dv">0</span>, width)  <span class="co"># Outflow</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># The rest are already zero</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> psi</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> jacobi(n<span class="op">=</span><span class="dv">32</span>, maxit<span class="op">=</span><span class="dv">1000</span>, tol<span class="op">=</span><span class="fl">1e-10</span>):</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""This function uses Jacobi's method to solve the Poisson</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="co">    equation for the square domain and boundary conditions as</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="co">    indicated in the figure.</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="co">        n :     int. Number of discretisations in the x- and y-</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="co">                direction</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="co">        maxit : int. Maximum number of iterations.</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="co">        tol :   float. Tolerance in convergence criterion.</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="co">                If the total relative change between two</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="co">                iterations are less that 'tol', we say that</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="co">                the method has converged.</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns:</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="co">    float array, size(n, n). The estimated solution.</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    psi <span class="op">=</span> bc(n)</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>    psi_temp <span class="op">=</span> psi.copy()</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    itnum <span class="op">=</span> <span class="dv">1</span>  <span class="co"># Iteration counter</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    change <span class="op">=</span> tol <span class="op">+</span> <span class="dv">1</span>  <span class="co"># Total relative quadratic change between each iteration</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> itnum <span class="kw">in</span> <span class="bu">range</span>(maxit):</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Let each point be the mean of its nearest neighbors</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>        psi_temp[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>] <span class="op">=</span> <span class="fl">0.25</span> <span class="op">*</span> (</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>            psi[<span class="dv">2</span>:, <span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> psi[:<span class="op">-</span><span class="dv">2</span>, <span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> psi[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>, <span class="dv">2</span>:] <span class="op">+</span> psi[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>, :<span class="op">-</span><span class="dv">2</span>]</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Update the convergence check for every 50 iteration</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> itnum <span class="op">%</span> <span class="dv">50</span> <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> np.<span class="bu">sum</span>(np.<span class="bu">abs</span>(psi_temp <span class="op">-</span> psi)) <span class="op">/</span> np.<span class="bu">sum</span>(psi) <span class="op">&lt;</span> tol:</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>                <span class="bu">print</span>(<span class="st">"Iterations: "</span>, itnum <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>                <span class="cf">break</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>        psi <span class="op">=</span> psi_temp.copy()</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> itnum <span class="op">==</span> maxit <span class="op">-</span> <span class="dv">1</span>:</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Maximum number of iterations (</span><span class="sc">%i</span><span class="st">) reached!"</span> <span class="op">%</span> (maxit))</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> psi</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Let’s perform one example.</p>
+<div id="cell-6" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">64</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>tol <span class="op">=</span> <span class="fl">1e-5</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>psi <span class="op">=</span> jacobi(n, maxit<span class="op">=</span><span class="dv">10000</span>, tol<span class="op">=</span><span class="fl">1e-5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Iterations:  3551</code></pre>
+</div>
+</div>
+<p>We then visualize the result for the two physical interpretations mentioned above.</p>
+<div id="cell-8" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Needed package</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>plt.style.use(<span class="st">"bmh"</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib inline</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plot(psi, n):</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Compute the gradient. v=psi_yy, u=psi_xx</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    v, u <span class="op">=</span> np.gradient(psi)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, n)  <span class="co"># x-axis</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    vmag <span class="op">=</span> np.sqrt(u<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> v<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Create figure</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    fig, axarr <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">6</span>), dpi<span class="op">=</span><span class="dv">300</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Axes 1: Electric potential and field</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    im1 <span class="op">=</span> axarr[<span class="dv">0</span>].contourf(x, x, psi, <span class="dv">20</span>)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    axarr[<span class="dv">0</span>].streamplot(x, x, <span class="op">-</span>u, <span class="op">-</span>v, color<span class="op">=</span><span class="st">"k"</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    axarr[<span class="dv">0</span>].set_title(<span class="st">"Electric potential and field"</span>)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    fig.colorbar(</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>        im1, orientation<span class="op">=</span><span class="st">"horizontal"</span>, ax<span class="op">=</span>axarr[<span class="dv">0</span>], label<span class="op">=</span><span class="vs">r"Electric potential, </span><span class="dv">$</span><span class="vs">V/V_0</span><span class="dv">$</span><span class="vs">"</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    axarr[<span class="dv">0</span>].set_xlabel(<span class="st">"$x/L$"</span>)</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    axarr[<span class="dv">0</span>].set_ylabel(<span class="st">"$y/L$"</span>)</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Axes 2: Velocity field and strength</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Flow of an incompressible and irrotational fluid</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    im2 <span class="op">=</span> axarr[<span class="dv">1</span>].contourf(x, x, vmag <span class="op">/</span> np.<span class="bu">max</span>(vmag), <span class="dv">20</span>)</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    axarr[<span class="dv">1</span>].streamplot(x, x, v, <span class="op">-</span>u, color<span class="op">=</span><span class="st">"k"</span>)</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    axarr[<span class="dv">1</span>].set_title(<span class="st">"Velocity field and strength"</span>)</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    fig.colorbar(</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>        im2, orientation<span class="op">=</span><span class="st">"horizontal"</span>, ax<span class="op">=</span>axarr[<span class="dv">1</span>], label<span class="op">=</span><span class="vs">r"Velocity magnitude, </span><span class="dv">$</span><span class="vs">v/v_0</span><span class="dv">$</span><span class="vs">"</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>    axarr[<span class="dv">1</span>].set_xlabel(<span class="st">"$x/L$"</span>)</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>    axarr[<span class="dv">1</span>].set_ylabel(<span class="st">"$y/L$"</span>)</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>    axarr[<span class="dv">1</span>].set_xlim([<span class="dv">0</span>, <span class="dv">1</span>])</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>    axarr[<span class="dv">1</span>].set_ylim([<span class="dv">0</span>, <span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-9" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>plot(psi, n)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="relaxation_methods_files/figure-html/cell-5-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="general-case" class="level4">
+<h4 class="anchored" data-anchor-id="general-case">General Case</h4>
+<p>The Jacobi method can used to solve a general matrix equation <span class="math inline">\(A\mathbf x = \mathbf b\)</span> (assuming that the method converges). Let <span class="math inline">\(D\)</span> be the diagonal part of <span class="math inline">\(A\)</span>, <span class="math inline">\(L\)</span> be the lower triangular part of <span class="math inline">\(A\)</span> and <span class="math inline">\(U\)</span> be the upper triangular part of <span class="math inline">\(A\)</span>. Then, the Jacobi method can be written as</p>
+<p><span class="math display">\[\begin{equation}
+D\mathbf x^{\,(k+1)} = -(L+U)\mathbf x^{\,(k)} + \mathbf b.
+\end{equation}\]</span></p>
+<p>In the example above <span class="math inline">\(D\)</span> was simply the unit matrix, and <span class="math inline">\(\mathbf b\)</span> was the source term <span class="math inline">\(\rho\)</span> (with a reindexing, <span class="math inline">\(\rho_{i, j}\to \rho_{i+jN}\)</span>).</p>
+</section>
+</section>
+<section id="the-gauss-seidel-method" class="level2">
+<h2 class="anchored" data-anchor-id="the-gauss-seidel-method">The Gauss-Seidel Method</h2>
+<p>The Gauss-Seidel method is similar to the Jacobi method, but the average at each point is computed with the “newest” available data. If the averaging is performed along the <span class="math inline">\(x\)</span>-axis (<span class="math inline">\(i\)</span> varying, <span class="math inline">\(j\)</span> fixed), then</p>
+<p><span class="math display">\[\begin{equation}
+\psi^{n+1}_{i, j} = \frac{1}{4} \left(\psi_{i+1, j}^n + \psi_{i-1, j}^{n+1} + \psi_{i, j+1}^n + \psi_{i, j-1}^{n+1}\right) - \frac{\Delta ^2}{4} \,\rho_{i, j}.
+\label{eq:gauss-seidel_method}
+\end{equation}\]</span></p>
+<p>In matrix form, the Gauss-Seidel method is</p>
+<p><span class="math display">\[\begin{equation}
+(L+D)\mathbf x^{\,(k)} = -U\mathbf x^{\,(k-1)}+ \mathbf b.
+\label{eq:gauss-seidel_matrix}
+\end{equation}\]</span></p>
+</section>
+<section id="successive-overrelaxation-sor" class="level2">
+<h2 class="anchored" data-anchor-id="successive-overrelaxation-sor">Successive Overrelaxation (SOR)</h2>
+<p>The Gauss-Seidel method <span class="math inline">\(\eqref{eq:gauss-seidel_matrix}\)</span> can be rewritten as</p>
+<p><span class="math display">\[\mathbf x^{\,(k)} = \mathbf x^{\,(k-1)} - (L + D)^{-1}\mathbf \xi^{\,(r-1)},\]</span></p>
+<p>where <span class="math inline">\(\mathbf \xi^{\,(r-1)}=\left[(L+D+U)\mathbf x^{\,(r-1)}-\mathbf b\right]\)</span>. <span class="math inline">\(\xi\)</span> is simply a residual vector which we overcorrect by introducing a <em>overrelaxation parameter</em> <span class="math inline">\(\omega\)</span>. The SOR method can thus be written as</p>
+<p><span class="math display">\[\begin{equation}
+\mathbf x^{\,(k)} = \mathbf x^{\,(k-1)} - \omega (L + D)^{-1}\mathbf \xi^{\,(r-1)}.
+\end{equation}\]</span></p>
+<p>It can be proved that the SOR method is convergent only for <span class="math inline">\(0&lt;\omega &lt; 2\)</span> and only <span class="math inline">\(1&lt;\omega &lt; 2\)</span> can give a faster convergence than the Gauss-Seidel and Jacobi methods <a href="#rsc1">[1]</a> (see <a href="#appendix">Appendix</a> for a quick review of the convergence rates). The method is called <em>underrelaxed</em> if <span class="math inline">\(0&lt;\omega &lt; 1\)</span>. One disadvantage of this method is that the optimal value for <span class="math inline">\(\omega\)</span> is in general not known analytically. In these cases one can find an approximate value empirically.</p>
+<p>Let us create a function that performs the same computations as the example above, to compare the Jacobi method and SOR. Note that we cannot use Numpy-arrays to optimize the computation speed for the SOR and Gauss-Seidel methods. Thus, the number of iterations may be less, but the computational time is much larger than that of the Jacobi method. This “problem” is resolved if we use a compiled language such as fortran, C or C++ (see e.g.&nbsp;our tutorial on <a href="https://www.numfys.net/howto/F2PY/">F2PY</a> for more information).</p>
+<p>We can use the residual as a check for convergence. In order to compare the two methods we have used, we will stop the iterations if the total relative change between two iterations is below a given tolerance as we did before.</p>
+<div id="cell-13" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sor(n<span class="op">=</span><span class="dv">32</span>, omega<span class="op">=</span><span class="dv">1</span>, maxit<span class="op">=</span><span class="dv">1000</span>, tol<span class="op">=</span><span class="fl">1e-5</span>):</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""This function uses successive overrelaxation (SOR) to</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co">    solve the Poisson equation for the square domain and</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">    boundary conditions as indicated in figure 1.</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co">        n :     int. Number of discretisations in the x- and y-</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co">                direction</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co">        omega:  float. Overrelaxation parameter (0 &lt; omega &lt; 2)</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co">        maxit : int. Maximum number of iterations.</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co">        tol :   float. Tolerance in convergence criterion.</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co">                If the total relative change between two</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co">                iterations are less that 'tol', we say that</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co">                the method has converged.</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns:</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co">    float array, size(n, n). The estimated solution.</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    psi <span class="op">=</span> bc(n)  <span class="co"># Get initial guess and boundry conditions</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> itnum <span class="kw">in</span> <span class="bu">range</span>(maxit):</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>        total_xi <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, n <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, n <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>                xi <span class="op">=</span> (</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>                    psi[i <span class="op">+</span> <span class="dv">1</span>, j]</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>                    <span class="op">+</span> psi[i <span class="op">-</span> <span class="dv">1</span>, j]</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>                    <span class="op">+</span> psi[i, j <span class="op">+</span> <span class="dv">1</span>]</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>                    <span class="op">+</span> psi[i, j <span class="op">-</span> <span class="dv">1</span>]</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>                    <span class="op">-</span> <span class="dv">4</span> <span class="op">*</span> psi[i, j]</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>                )</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>                total_xi <span class="op">+=</span> <span class="bu">abs</span>(xi)</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>                psi[i, j] <span class="op">+=</span> omega <span class="op">*</span> xi <span class="op">/</span> <span class="dv">4</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="fl">0.25</span> <span class="op">*</span> total_xi <span class="op">/</span> np.<span class="bu">sum</span>(psi) <span class="op">&lt;</span> tol:</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="st">"Iterations: "</span>, itnum <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> itnum <span class="op">==</span> maxit <span class="op">-</span> <span class="dv">1</span>:</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Maximum number of iterations (</span><span class="sc">%i</span><span class="st">) reached!"</span> <span class="op">%</span> (maxit))</span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> psi</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-14" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">64</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> <span class="fl">1.91</span>  <span class="co"># Approximation of the optimal value after a few tests</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>psi <span class="op">=</span> sor(n, omega<span class="op">=</span>w, maxit<span class="op">=</span><span class="dv">1000</span>, tol<span class="op">=</span><span class="fl">5e-5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Iterations:  92</code></pre>
+</div>
+</div>
+<div id="cell-15" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>plot(psi, n)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="relaxation_methods_files/figure-html/cell-8-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>As conclusion, SOR required a lot fewer iterations than the Jacobi method. Note that the stopping criterion in SOR is in fact somewhat stricter than that of the Jacobi method, since the convergence rate is higher.</p>
+</section>
+<section id="chebychev-acceleration" class="level2">
+<h2 class="anchored" data-anchor-id="chebychev-acceleration">Chebychev Acceleration</h2>
+<p>There are a few simple methods to improve the SOR algorithm. A given optimal value for <span class="math inline">\(\omega\)</span> for the asympotic behaviour is not necessarily a good choice for inital value. There is a clever prescription for choosing a value <span class="math inline">\(\omega\)</span> that changes for each iteration. In addition, you may note that the “odd” meshes do only depend on the previous values of the “even” meshes, and vice versa. A SOR with these optimalizations is called <em>Chebychev acceleration</em> <a href="#rsc1">[1]</a>.</p>
+</section>
+<section id="resources-and-further-readings" class="level2">
+<h2 class="anchored" data-anchor-id="resources-and-further-readings">Resources and Further Readings</h2>
+<p><a name="rsc1">[1]</a> William H. Press, Saul A. Teukolsky, William T. Vetterling, and Brian P. Flannery. <em>Numerical Recipes 3rd Edition: The Art of Scientific Computing</em>. Cambridge University Press, 3 edition, September 2007.<br>
+<a name="rsc2">[2]</a> David J. Griffiths. <em>Introduction to Electrodynamics</em> (3rd Edition). Benjamin Cummings, 1998.<br>
+<a name="rsc3">[3]</a> F. Durst. <em>Fluid Mechanics an Introduction to the Theory of Fluid Flows</em>. Springer-Verlag Berlin Heidelberg. 2008. https://doi.org/10.1007/978-3-540-71343-2</p>
+<hr>
+<p><a name="appendix"></a> ## Appendix #### Uniqueness Theorem for Poisson Equation Consider the Poisson equation</p>
+<p><span class="math display">\[\nabla^2\psi(\mathbf r) = -\rho(\mathbf r)_f,\]</span></p>
+<p>for some real potential <span class="math inline">\(\psi\)</span> and source term <span class="math inline">\(\rho\)</span>. Suppose that there are two distinct solutions <span class="math inline">\(\psi_1(\mathbf r)\)</span> and <span class="math inline">\(\psi_2(\mathbf r)\)</span>. By taking the difference of the Poisson equation for each of the solutions, we obtain</p>
+<p><span class="math display">\[0 = \nabla^2\psi_1(\mathbf r) - \nabla^2\psi_2(\mathbf r) = \nabla^2\left[\psi_1(\mathbf r) - \psi_2(\mathbf r)\right].\]</span></p>
+<p>Define <span class="math inline">\(\phi(\mathbf r)\equiv \psi_1(\mathbf r) - \psi_2(\mathbf r)\)</span>. Notice that</p>
+<p><span class="math display">\[\nabla (\phi\nabla\phi)=(\nabla\phi)^2+ \phi\nabla^2\phi=(\nabla\phi)^2.\]</span></p>
+<p>We now take the integral over some volume <span class="math inline">\(V\)</span> bounded by a surface <span class="math inline">\(S\)</span> on both sides:</p>
+<p><span class="math display">\[\int_V\mathrm{d}^3\mathbf{r}\;(\nabla\phi)^2=\int_V\mathrm{d}^3\mathbf{r}\;\nabla(\phi\nabla\phi).\]</span></p>
+<p>The last integral can be rewritten as a surface integral over <span class="math inline">\(S\)</span> by using the <em>divergence</em> theorem. We thus obtain</p>
+<p><span class="math display">\[\int_S \phi\nabla\phi\cdot \mathrm d\mathbf a = \int_V\mathrm{d}^3\mathbf{r}\;(\nabla\phi)^2.\]</span></p>
+<p>Note that <span class="math inline">\((\nabla \phi)^2\geq 0\)</span> everywhere, which implies that <span class="math inline">\(\nabla \phi=0\)</span> everywhere if</p>
+<p><span class="math display">\[\int_S \phi\nabla\phi\cdot \mathrm d\mathbf a=0.\]</span></p>
+<p>In other words, the <em>gradient</em> of the solution is unique when the surface integral vanishes. This is the case when <span class="math inline">\(\phi\)</span> or <span class="math inline">\(\nabla \phi\)</span> is specified at the boundaries. This is called Dirichlet and Neumann boundary conditionds, respectively. The boundary conditions can also be described at <span class="math inline">\(r\to \infty\)</span> if the surface integral vanishes.</p>
+<p>The uniqueness theorem for the Laplace equation for electromagnetism is discussed in ref. <a href="#rsc2">[2]</a>.</p>
+<section id="von-neumann-stability-analysis-for-the-ftcs-differencing-scheme-of-the-poisson-equation" class="level4">
+<h4 class="anchored" data-anchor-id="von-neumann-stability-analysis-for-the-ftcs-differencing-scheme-of-the-poisson-equation">Von Neumann Stability Analysis for the FTCS Differencing Scheme of the Poisson Equation</h4>
+<p>Following is a short application of the Von Neumann Stability Analysis for the FTCS (Forward Time, Centerered Space) finite differencing. In short, it consists of linearlizing the equation and seperating the spacial and time dependent parts and look at the locally error growth. For more information and a deeper insight see e.g.&nbsp;[chap.&nbsp;20, <a href="#rsc1">1</a>].</p>
+<p>Assume that the solutions to the difference equation can be written as</p>
+<p><span class="math display">\[\begin{equation}
+\psi^n_{j, l}=\xi^n(k, q)e^{ikj\Delta x}e^{iql\Delta y},
+\label{eq:fourier}
+\end{equation}\]</span></p>
+<p>where <span class="math inline">\(i\)</span> is the imaginary unit and <span class="math inline">\(k\)</span> and <span class="math inline">\(q\)</span> are real numbers. The <em>growth factor</em> <span class="math inline">\(G=\xi^{n+1}/\xi^n\)</span> of the scheme is found by substituting the expression above into the difference equation. The method is stable if <span class="math inline">\(|G|\leq 1\)</span> for all real <span class="math inline">\(k\)</span> and unstable if <span class="math inline">\(|G|&gt;1\)</span> some real <span class="math inline">\(k\)</span>.</p>
+<p>In our case we must insert <span class="math inline">\(\eqref{eq:fourier}\)</span> into <span class="math inline">\(\eqref{eq:poisson_differenced}\)</span> and use <span class="math inline">\(\Delta \equiv\Delta x = \Delta y\)</span>. In areas with no source (<span class="math inline">\(\rho = 0\)</span>), the result is</p>
+<p><span class="math display">\[
+\begin{aligned}
+G &amp;= 1 + 2\frac{\Delta t}{\Delta^2}\left(\cos(k\Delta) + \cos(q\Delta) - 2\right)\\
+&amp;=1 - 4\frac{\Delta t}{\Delta^2}\left(\sin^2(k\Delta/2) + \sin^2(q\Delta/2)\right).
+\end{aligned}
+\]</span></p>
+<p>If we require that <span class="math inline">\(|G|\leq 1\)</span> for all <span class="math inline">\(k\)</span> and <span class="math inline">\(q\)</span> we obtain the stability criterion</p>
+<p><span class="math display">\[\begin{equation}
+\frac{\Delta t}{\Delta^2}\leq \frac{1}{4}.
+\end{equation}\]</span></p>
+</section>
+<section id="convergence-rate" class="level4">
+<h4 class="anchored" data-anchor-id="convergence-rate">Convergence Rate</h4>
+<p>The Jacobi and Gauss-Seidel methods are both slowly converging. It can be shown that the number of iterations <span class="math inline">\(r\)</span> required to reduce the error by a factor <span class="math inline">\(10 ^{-p}\)</span> is estimated by</p>
+<p><span class="math display">\[\begin{align*}
+r&amp;\approx \frac{1}{2}pN^2\quad\text{(Jabobi)}, \\
+r&amp;\approx \frac{1}{4}pN^2\quad\text{(Gauss-Seidel)},
+\end{align*}\]</span></p>
+<p>where <span class="math inline">\(N^2\)</span> is the number of mesh points <a href="#rsc1">[1]</a>. The SOR method is in general much faster than the Jacobi and Gauss-Seidel methods for an optimal parameter <span class="math inline">\(\omega\)</span>, for which it only requires an order of <span class="math inline">\(N\)</span> iterations. It can be shown that the optimal value for <span class="math inline">\(\omega\)</span> at large <span class="math inline">\(N\)</span> can be estimated by</p>
+<p><span class="math display">\[\omega_\text{opt}\approx\frac{2}{1+\pi/N},\]</span></p>
+<p>and that</p>
+<p><span class="math display">\[\begin{equation*}
+r\approx \frac{1}{3}pN\quad\text{(SOR)},
+\end{equation*}\]</span></p>
+<p>for the setup used in the examples <a href="#rsc1">[1]</a>.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

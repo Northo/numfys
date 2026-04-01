@@ -1,0 +1,87 @@
+[
+  {
+    "listing": "/modules/index.html",
+    "items": [
+      "/modules/NumpyIntermediate.html"
+    ]
+  },
+  {
+    "listing": "/index.html",
+    "items": [
+      "/modules/index.html",
+      "/original_notebooks/modules/index.html",
+      "/original_notebooks/modules/monte_carlo_integration_1d.html",
+      "/original_notebooks/modules/monte_carlo_integration_in_d_dimensions.html",
+      "/original_notebooks/modules/numerical_integration.html",
+      "/examples/index.html",
+      "/original_notebooks/modules/ML_from_scratch_tekst.html",
+      "/original_notebooks/modules/classes_in_Python.html",
+      "/original_notebooks/modules/JuliaIntroduction.html",
+      "/original_notebooks/modules/Quantum_Computing_basics_done.html",
+      "/original_notebooks/modules/Eulers_method_-_updated_module_-_Done_1.html",
+      "/original_notebooks/modules/intermediate_plotting_final.html",
+      "/modules/NumpyIntermediate.html",
+      "/original_notebooks/modules/NumpyIntermediate.html",
+      "/original_notebooks/modules/Eulers_method_-_implementation-_done.html",
+      "/original_notebooks/modules/basic_plotting.html",
+      "/original_notebooks/modules/introduction_to_numpy.html",
+      "/examples/planetary_motion.html",
+      "/original_notebooks/modules/discrete_fourier_transform.html",
+      "/original_notebooks/modules/fixed_point_iteration.html",
+      "/original_notebooks/modules/implicit_euler.html",
+      "/original_notebooks/modules/newton_raphson_method.html",
+      "/original_notebooks/modules/verlet_integration.html",
+      "/original_notebooks/modules/bisection_method.html",
+      "/original_notebooks/modules/adaptive_runge_kutta_methods.html",
+      "/original_notebooks/modules/iterative_gauss_seidel_method.html",
+      "/original_notebooks/modules/linear_algebra_in_python.html",
+      "/original_notebooks/modules/partial_differential_equations_two_examples.html",
+      "/original_notebooks/modules/relaxation_methods.html",
+      "/original_notebooks/modules/runge_kutta_method.html",
+      "/original_notebooks/modules/cubic_splines.html",
+      "/original_notebooks/modules/polynomial_interpolation.html",
+      "/original_notebooks/modules/trigonometric_interpolation.html",
+      "/original_notebooks/modules/fortran_to_python.html"
+    ]
+  },
+  {
+    "listing": "/original_notebooks/modules/index.html",
+    "items": [
+      "/original_notebooks/modules/JuliaIntroduction.html",
+      "/original_notebooks/modules/adaptive_runge_kutta_methods.html",
+      "/original_notebooks/modules/basic_plotting.html",
+      "/original_notebooks/modules/bisection_method.html",
+      "/original_notebooks/modules/fortran_to_python.html",
+      "/original_notebooks/modules/classes_in_Python.html",
+      "/original_notebooks/modules/cubic_splines.html",
+      "/original_notebooks/modules/discrete_fourier_transform.html",
+      "/original_notebooks/modules/Eulers_method_-_updated_module_-_Done_1.html",
+      "/original_notebooks/modules/fixed_point_iteration.html",
+      "/original_notebooks/modules/implicit_euler.html",
+      "/original_notebooks/modules/NumpyIntermediate.html",
+      "/original_notebooks/modules/intermediate_plotting_final.html",
+      "/original_notebooks/modules/introduction_to_numpy.html",
+      "/original_notebooks/modules/linear_algebra_in_python.html",
+      "/original_notebooks/modules/monte_carlo_integration_in_d_dimensions.html",
+      "/original_notebooks/modules/monte_carlo_integration_1d.html",
+      "/original_notebooks/modules/ML_from_scratch_tekst.html",
+      "/original_notebooks/modules/newton_raphson_method.html",
+      "/original_notebooks/modules/partial_differential_equations_two_examples.html",
+      "/original_notebooks/modules/polynomial_interpolation.html",
+      "/original_notebooks/modules/Quantum_Computing_basics_done.html",
+      "/original_notebooks/modules/relaxation_methods.html",
+      "/original_notebooks/modules/Eulers_method_-_implementation-_done.html",
+      "/original_notebooks/modules/iterative_gauss_seidel_method.html",
+      "/original_notebooks/modules/runge_kutta_method.html",
+      "/original_notebooks/modules/numerical_integration.html",
+      "/original_notebooks/modules/trigonometric_interpolation.html",
+      "/original_notebooks/modules/verlet_integration.html"
+    ]
+  },
+  {
+    "listing": "/examples/index.html",
+    "items": [
+      "/examples/planetary_motion.html"
+    ]
+  }
+]
