@@ -11,7 +11,7 @@ website:
         text: Modules
       - href: examples/index.html
         text: Examples
-      - href: original_notebooks/index.html
+      - href: original_notebooks/modules/index.html
         text: Original Notebooks
       - about.qmd
 
